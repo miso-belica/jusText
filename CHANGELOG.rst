@@ -12,6 +12,7 @@ Unreleased ()
 - *BUG FIX:* ``decode_html()`` with ``errors="strict"`` raises ``JustextDecodeError`` (both ``JustextError`` and ``UnicodeDecodeError``) in every branch, not only in the fallback `#56 <https://github.com/miso-belica/jusText/issues/56>`_.
 - *BUG FIX:* ``<footer>`` elements are removed before paragraph extraction, except a ``<footer>`` inside ``<blockquote>`` holding a quote attribution.
 - *BUG FIX:* ``<nav>`` elements are removed before paragraph extraction.
+- *BUG FIX:* ``<figcaption>`` starts a new paragraph, so a caption is no longer glued to the text following the ``<figure>`` element.
 
 3.0.2 (2025-02-25)
 ------------------

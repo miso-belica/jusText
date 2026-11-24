@@ -39,3 +39,12 @@ def test_nav_is_removed():
 
     # the short heading of the table of contents used to be kept as good text
     assert "Contents" not in [p.text for p in paragraphs]
+
+
+def test_figcaption_is_not_glued_to_the_following_text():
+    html = ("<div><figure><figcaption>Photo of a cat</figcaption></figure>"
+        "Actual article text.</div>")
+
+    paragraphs = justext.justext(html, justext.get_stoplist("English"))
+
+    assert [p.text for p in paragraphs] == ["Photo of a cat", "Actual article text."]
