@@ -13,6 +13,7 @@ Unreleased ()
 - *BUG FIX:* ``<footer>`` elements are removed before paragraph extraction, except a ``<footer>`` inside ``<blockquote>`` holding a quote attribution.
 - *BUG FIX:* ``<nav>`` elements are removed before paragraph extraction.
 - *BUG FIX:* ``<figcaption>`` starts a new paragraph, so a caption is no longer glued to the text following the ``<figure>`` element.
+- *BUG FIX:* A paragraph containing the copyright symbol is demoted by one class instead of being rejected outright.
 
 3.0.2 (2025-02-25)
 ------------------
