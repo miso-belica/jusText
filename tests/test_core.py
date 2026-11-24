@@ -29,3 +29,13 @@ def test_footer_with_quote_attribution_is_kept():
     paragraphs = justext.justext(html, justext.get_stoplist("English"))
 
     assert "Mayor Jane Smith" in [p.text for p in paragraphs]
+
+
+def test_nav_is_removed():
+    html = ("<article><nav><h2>Contents</h2><ul><li><a href='#budget'>Budget</a>"
+        "</li></ul></nav>" + ARTICLE_PARAGRAPH * 2 + "</article>")
+
+    paragraphs = justext.justext(html, justext.get_stoplist("English"))
+
+    # the short heading of the table of contents used to be kept as good text
+    assert "Contents" not in [p.text for p in paragraphs]
