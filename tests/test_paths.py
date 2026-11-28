@@ -3,13 +3,12 @@
 from __future__ import absolute_import
 from __future__ import division, print_function, unicode_literals
 
-import unittest
 import pytest
 
 from justext.core import PathInfo
 
 
-class TestPathInfo(unittest.TestCase):
+class TestPathInfo:
     def test_empty_path(self):
         path = PathInfo()
 
