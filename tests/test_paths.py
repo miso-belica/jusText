@@ -3,9 +3,10 @@
 from __future__ import absolute_import
 from __future__ import division, print_function, unicode_literals
 
-from justext.core import PathInfo
-
 import unittest
+import pytest
+
+from justext.core import PathInfo
 
 
 class TestPathInfo(unittest.TestCase):
@@ -78,4 +79,5 @@ class TestPathInfo(unittest.TestCase):
 
     def test_pop_on_empty_path_raises_exception(self):
         path = PathInfo()
-        self.assertRaises(IndexError, path.pop)
+        with pytest.raises(IndexError):
+            path.pop()
