@@ -121,7 +121,7 @@ class TestHtmlEncoding(unittest.TestCase):
     def test_unknown_encoding_with_default_error_handler(self):
         html = 'ľščťžäňôě'
         decoded = decode_html(html.encode("iso-8859-2"), default_encoding="iso-8859-2")
-        self.assertEqual(decoded, html)
+        assert decoded == html
 
     def test_default_encoding(self):
         html = 'ľščťžäňôě'
