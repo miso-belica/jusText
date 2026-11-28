@@ -14,17 +14,6 @@ def assert_strings_equal(s1, s2):
     assert s1 == s2
 
 
-def assert_strict_decode_error(html, codec, **kwargs):
-    """The error is both a JustextError and the UnicodeDecodeError of the codec."""
-    with pytest.raises(UnicodeDecodeError) as expected:
-        html.decode(codec)
-
-    with pytest.raises(JustextDecodeError) as raised:
-        decode_html(html, errors='strict', **kwargs)
-
-    assert raised.value.args == expected.value.args
-
-
 def test_unicode():
     html = "ľščťžýáíéäňúô Ł€"
     decoded_html = decode_html(html)
@@ -123,16 +112,6 @@ def test_meta_detection_charset_outside_3():
     assert_strings_equal(html, decoded_html)
 
 
-def test_unknown_encoding_in_strict_mode():
-    html = 'ľščťžäňôě'
-    with pytest.raises(JustextError):
-        decode_html(html.encode("iso-8859-2"), errors='strict')
-
-
-def test_unknown_encoding_in_strict_mode_is_decode_error():
-    assert_strict_decode_error(b"\xff", "ascii", default_encoding="ascii")
-
-
 def test_unknown_encoding_with_default_error_handler():
     html = 'ľščťžäňôě'
     decoded = decode_html(html.encode("iso-8859-2"), default_encoding="iso-8859-2")
@@ -153,26 +132,11 @@ def test_given_encoding():
     assert_strings_equal(html, decoded_html)
 
 
-def test_given_encoding_in_strict_mode():
-    assert_strict_decode_error(b"\xff", "utf-8", encoding="utf-8")
-
-
 def test_given_wrong_encoding():
     html = 'ľščťžäňôě'
     decoded_html = decode_html(html.encode("iso-8859-2"), encoding="ASCII")
 
     assert_strings_equal("\ufffd" * len(html), decoded_html)
-
-
-def test_fake_encoding_in_meta():
-    html = '<meta charset="iso-fake-2"/> ľščťžäňôě'
-
-    with pytest.raises(JustextError):
-        decode_html(html.encode("iso-8859-2"), errors='strict')
-
-
-def test_meta_encoding_in_strict_mode():
-    assert_strict_decode_error(b'<meta charset="utf-8"/> \xff', "utf-8")
 
 
 def test_utf8_bom_is_not_part_of_the_text():
@@ -189,21 +153,11 @@ def test_utf8_bom_wins_over_meta():
     assert_strings_equal(html, decoded_html)
 
 
-def test_utf8_bom_in_strict_mode():
-    assert_strict_decode_error(codecs.BOM_UTF8 + b"\xff", "utf-8-sig")
-
-
 def test_utf16_bom_le():
     html = '<p>ľščťžýáíéäňúô Ł€</p>'
     decoded_html = decode_html(codecs.BOM_UTF16_LE + html.encode("utf-16-le"))
 
     assert_strings_equal(html, decoded_html)
-
-
-def test_utf16_bom_in_strict_mode():
-    # a lone high surrogate followed by a plain character
-    html = codecs.BOM_UTF16_LE + b"\x00\xd8" + "a".encode("utf-16-le")
-    assert_strict_decode_error(html, "utf-16")
 
 
 def test_utf16_bom_be():
@@ -218,12 +172,6 @@ def test_utf32_bom_le():
     decoded_html = decode_html(codecs.BOM_UTF32_LE + html.encode("utf-32-le"))
 
     assert_strings_equal(html, decoded_html)
-
-
-def test_utf32_bom_in_strict_mode():
-    # a code point above U+10FFFF
-    html = codecs.BOM_UTF32_LE + b"\x00\x00\x11\x00"
-    assert_strict_decode_error(html, "utf-32")
 
 
 def test_utf32_bom_be():
@@ -276,4 +224,5 @@ def test_strict_mode_raises_decode_error(html, codec, kwargs):
     with pytest.raises(JustextDecodeError) as raised:
         decode_html(html, errors="strict", **kwargs)
 
+    assert isinstance(raised.value, JustextError)
     assert raised.value.args == expected.value.args
