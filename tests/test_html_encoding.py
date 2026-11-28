@@ -4,7 +4,6 @@ from __future__ import absolute_import
 from __future__ import division, print_function, unicode_literals
 
 import codecs
-import unittest
 import pytest
 
 from justext.core import JustextDecodeError, JustextError, decode_html, html_to_dom
@@ -26,7 +25,7 @@ def assert_strict_decode_error(html, codec, **kwargs):
     assert raised.value.args == expected.value.args
 
 
-class TestHtmlEncoding(unittest.TestCase):
+class TestHtmlEncoding:
 
     def test_unicode(self):
         html = "ľščťžýáíéäňúô Ł€"
