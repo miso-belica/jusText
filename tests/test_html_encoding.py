@@ -254,3 +254,26 @@ def test_utf16_html_to_dom():
     dom = html_to_dom(codecs.BOM_UTF16_LE + html.encode("utf-16-le"))
 
     assert_strings_equal("ľščťž", dom.text_content())
+
+
+@pytest.mark.parametrize("html, codec, kwargs", [
+    pytest.param("ľščťžäňôě".encode("iso-8859-2"), "utf-8", {}, id="fallback-default"),
+    pytest.param(b"\xff", "ascii", {"default_encoding": "ascii"}, id="fallback-ascii"),
+    pytest.param(b"\xff", "utf-8", {"encoding": "utf-8"}, id="given-encoding"),
+    pytest.param(b'<meta charset="utf-8"/> \xff', "utf-8", {}, id="meta-charset"),
+    pytest.param(b'<meta charset="iso-fake-2"/> ' + "ľščťžäňôě".encode("iso-8859-2"), "utf-8", {}, id="unknown-meta-charset"),
+    pytest.param(codecs.BOM_UTF8 + b"\xff", "utf-8-sig", {}, id="utf8-bom"),
+    # a lone high surrogate followed by a plain character
+    pytest.param(codecs.BOM_UTF16_LE + b"\x00\xd8a\x00", "utf-16", {}, id="utf16-bom"),
+    # a code point above U+10FFFF
+    pytest.param(codecs.BOM_UTF32_LE + b"\x00\x00\x11\x00", "utf-32", {}, id="utf32-bom"),
+])
+def test_strict_mode_raises_decode_error(html, codec, kwargs):
+    """The error is both a JustextError and the UnicodeDecodeError of the codec."""
+    with pytest.raises(UnicodeDecodeError) as expected:
+        html.decode(codec)
+
+    with pytest.raises(JustextDecodeError) as raised:
+        decode_html(html, errors="strict", **kwargs)
+
+    assert raised.value.args == expected.value.args
