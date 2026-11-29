@@ -1,7 +1,10 @@
 """Run with: uv run --no-project --with pytest --with wikiextractor==3.1.0 pytest tools/stopwords -o addopts="" """
 
 import bz2
+import shutil
 from collections import Counter
+
+import pytest
 
 from build_stoplists import count_words, download_dump, extract_text, pick_stopwords
 
@@ -48,6 +51,23 @@ def test_keeps_already_downloaded_dump(tmp_path):
 
     assert dump == existing
     assert dump.read_bytes() == b"old dump"
+
+
+def test_interrupted_download_leaves_no_dump_behind(tmp_path, monkeypatch):
+    mirror = tmp_path / "mirror" / "skwiki" / "latest"
+    mirror.mkdir(parents=True)
+    (mirror / "skwiki-latest-pages-articles.xml.bz2").write_bytes(b"dump")
+
+    def copy_half_then_fail(source, target):
+        target.write(source.read(2))
+        raise ConnectionResetError
+
+    monkeypatch.setattr(shutil, "copyfileobj", copy_half_then_fail)
+
+    with pytest.raises(ConnectionResetError):
+        download_dump("sk", tmp_path / "dumps", base_url=(tmp_path / "mirror").as_uri())
+
+    assert not (tmp_path / "dumps" / "skwiki-latest-pages-articles.xml.bz2").exists()
 
 
 def test_extracts_plain_text_from_compressed_wikipedia_dump(tmp_path):

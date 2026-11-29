@@ -26,8 +26,10 @@ def download_dump(language_code, directory, base_url=DUMPS_URL):
 
     # Wikimedia blocks requests without a descriptive User-Agent.
     request = Request(f"{base_url}/{wiki}/latest/{name}", headers={"User-Agent": USER_AGENT})
-    with urlopen(request) as response, open(dump, "wb") as file:
+    partial = dump.with_name(name + ".part")
+    with urlopen(request) as response, open(partial, "wb") as file:
         shutil.copyfileobj(response, file)
+    partial.replace(dump)
     return dump
 
 
