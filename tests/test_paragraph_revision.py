@@ -88,5 +88,14 @@ def test_short_heading_before_good_paragraph_counts_as_neargood():
     assert result == ["good", "good", "good", "bad", "good"]
 
 
+def test_short_heading_between_bad_paragraphs_is_good_close_before_good_one():
+    def bad_heading_good(**kwargs):
+        heading = paragraph("short", heading=True)
+        return revised(heading, paragraph("bad", text="x" * 10), "good", **kwargs)
+
+    assert bad_heading_good() == ["good", "bad", "good"]
+    assert bad_heading_good(max_heading_distance=5) == ["bad", "bad", "good"]
+
+
 def test_bad_heading_before_good_paragraph_stays_bad():
     assert revised(paragraph("bad", heading=True), "good") == ["bad", "good"]
