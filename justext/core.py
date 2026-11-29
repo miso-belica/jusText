@@ -383,10 +383,12 @@ def revise_paragraph_classification(paragraphs, max_heading_distance=MAX_HEADING
     has already been called.
     """
 
+    # copy classes before the heading pass, it looks at the following paragraphs
+    for paragraph in paragraphs:
+        paragraph.class_type = paragraph.cf_class
+
     # good headings
     for i, paragraph in enumerate(paragraphs):
-        # copy classes
-        paragraph.class_type = paragraph.cf_class
         if not (paragraph.heading and paragraph.class_type == 'short'):
             continue
         j = i + 1
