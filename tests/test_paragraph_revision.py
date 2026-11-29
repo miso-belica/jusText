@@ -4,16 +4,18 @@ from justext.core import PathInfo, revise_paragraph_classification
 from justext.paragraph import Paragraph
 
 
-def paragraph(cf_class):
+def paragraph(cf_class, heading=False, text=""):
     result = Paragraph(PathInfo())
-    result.heading = False
+    result.heading = heading
     result.cf_class = cf_class
+    result.append_text(text)
     return result
 
 
-def revised(*cf_classes):
-    paragraphs = [paragraph(c) for c in cf_classes]
-    revise_paragraph_classification(paragraphs)
+def revised(*paragraphs, **kwargs):
+    """Revise the paragraphs, given as Paragraph or just their cf_class."""
+    paragraphs = [paragraph(p) if isinstance(p, str) else p for p in paragraphs]
+    revise_paragraph_classification(paragraphs, **kwargs)
     return [p.class_type for p in paragraphs]
 
 
