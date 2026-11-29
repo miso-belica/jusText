@@ -15,6 +15,7 @@ Unreleased ()
 - *BUG FIX:* ``<figcaption>`` starts a new paragraph, so a caption is no longer glued to the text following the ``<figure>`` element.
 - *BUG FIX:* A paragraph containing the copyright symbol is demoted by one class instead of being rejected outright.
 - *FEATURE:* New parameter ``max_good_distance`` (CLI ``--max-good-distance``) limits how far the context-sensitive classification looks for a good neighbouring paragraph. Defaults to 100 paragraphs, previously the whole document was searched.
+- *BUG FIX:* Removed Latin-script words (English words, Roman numerals, wiki markup) from the stop-lists of non-Latin-script languages. Serbian is left as is, since it is written in both scripts.
 
 3.0.2 (2025-02-25)
 ------------------
