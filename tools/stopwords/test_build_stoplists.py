@@ -40,7 +40,7 @@ def test_writes_stoplist_named_after_language(tmp_path):
     main(["sk"], dumps_dir=dumps, stoplists_dir=tmp_path / "stoplists")
 
     stoplist = tmp_path / "stoplists" / "Slovak.txt"
-    assert stoplist.read_bytes() == b"Bratislava\nje\nhlavn\xc3\xa9\n"
+    assert stoplist.read_bytes() == b"bratislava\nje\nhlavn\xc3\xa9\n"
 
 
 def test_accepts_language_codes_with_dashes(tmp_path):
@@ -104,6 +104,12 @@ def test_counts_whitespace_separated_words_across_lines():
     lines = ["the cat and\tthe dog\n", "\n", "  the end\n"]
 
     assert count_words(lines) == Counter({"the": 3, "cat": 1, "and": 1, "dog": 1, "end": 1})
+
+
+def test_counts_words_case_insensitively_because_justext_compares_them_lowercased():
+    lines = ["V meste v lete\n", "Leto VO MESTE\n"]
+
+    assert count_words(lines) == Counter({"v": 2, "meste": 2, "lete": 1, "leto": 1, "vo": 1})
 
 
 def test_picks_most_frequent_words_until_half_of_text_is_covered():

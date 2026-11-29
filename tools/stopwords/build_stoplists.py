@@ -70,7 +70,7 @@ def extract_text(dump_path):
 
 
 def count_words(lines):
-    return Counter(word for line in lines for word in line.split())
+    return Counter(word for line in lines for word in line.lower().split())
 
 
 def pick_stopwords(counts):
