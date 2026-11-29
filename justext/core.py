@@ -66,6 +66,8 @@ _BROWSER_CODEC_LABELS = {
                "iso_8859-9:1989", "l5", "latin5"],
 }
 _CODEC_BY_LABEL = {label: codec for codec, labels in _BROWSER_CODEC_LABELS.items() for label in labels}
+# windows codecs whose undefined bytes are all in 0x80-0x9F, browsers decode them to C1 controls
+_C1_CONTROL_CODECS = frozenset({"cp1250", "cp1251", "cp1252", "cp1254", "cp1258"})
 GOOD_OR_BAD = {'good', 'bad'}
 
 
@@ -148,8 +150,8 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         # proceed unknown encoding as if it wasn't found at all
         with ignored(LookupError):
             codec = codecs.lookup(declared_encoding).name
-            # their undefined bytes are all in 0x80-0x9F, so decoding never fails, like in browsers
-            if codec in ("cp1250", "cp1251", "cp1252", "cp1254", "cp1258"):
+            if codec in _C1_CONTROL_CODECS:
+                # never fails, like in browsers
                 return html.decode(codec, "justext.c1_controls")
             return _decode(html, declared_encoding, errors)
 
