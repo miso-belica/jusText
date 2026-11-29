@@ -342,9 +342,8 @@ def classify_paragraphs(paragraphs, stoplist, length_low=LENGTH_LOW_DEFAULT,
 
 
 def _get_neighbour(i, paragraphs, ignore_neargood, inc, boundary):
-    while i + inc != boundary:
-        i += inc
-        c = paragraphs[i].class_type
+    for j in range(i + inc, boundary, inc):
+        c = paragraphs[j].class_type
         if c in GOOD_OR_BAD:
             return c
         if c == 'neargood' and not ignore_neargood:
