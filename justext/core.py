@@ -150,10 +150,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         # proceed unknown encoding as if it wasn't found at all
         with ignored(LookupError):
             codec = codecs.lookup(declared_encoding).name
-            if codec in _C1_CONTROL_CODECS:
-                # never fails, like in browsers
-                return html.decode(codec, "justext.c1_controls")
-            return _decode(html, declared_encoding, errors)
+            return _decode(html, codec, "justext.c1_controls" if codec in _C1_CONTROL_CODECS else errors)
 
     # unknown encoding
     try:
