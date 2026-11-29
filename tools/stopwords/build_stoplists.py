@@ -20,6 +20,8 @@ def download_dump(language_code, directory, base_url=DUMPS_URL):
     wiki = language_code.replace("-", "_") + "wiki"
     name = f"{wiki}-latest-pages-articles.xml.bz2"
     dump = Path(directory) / name
+    if dump.exists():
+        return dump
     dump.parent.mkdir(parents=True, exist_ok=True)
 
     # Wikimedia blocks requests without a descriptive User-Agent.

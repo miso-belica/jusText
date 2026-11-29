@@ -40,6 +40,16 @@ def test_downloads_latest_dump_of_language_into_directory(tmp_path):
     assert dump.read_bytes() == b"dump"
 
 
+def test_keeps_already_downloaded_dump(tmp_path):
+    existing = tmp_path / "skwiki-latest-pages-articles.xml.bz2"
+    existing.write_bytes(b"old dump")
+
+    dump = download_dump("sk", tmp_path, base_url=(tmp_path / "missing-mirror").as_uri())
+
+    assert dump == existing
+    assert dump.read_bytes() == b"old dump"
+
+
 def test_extracts_plain_text_from_compressed_wikipedia_dump(tmp_path):
     dump = tmp_path / "skwiki-latest-pages-articles.xml.bz2"
     dump.write_bytes(bz2.compress(DUMP.encode("utf-8")))
