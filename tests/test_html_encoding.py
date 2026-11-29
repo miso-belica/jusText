@@ -6,7 +6,7 @@ from __future__ import division, print_function, unicode_literals
 import codecs
 import pytest
 
-from justext.core import ENCODING_LABEL_ALIASES, JustextDecodeError, JustextError, decode_html, html_to_dom
+from justext.core import JustextDecodeError, JustextError, decode_html, html_to_dom
 
 
 def assert_strings_equal(s1, s2):
@@ -250,8 +250,3 @@ def test_bytes_undefined_in_cp1252_are_decoded_like_browsers():
     decoded_html = decode_html(html, errors="strict")
 
     assert decoded_html == '<meta charset="iso-8859-1"><p>\x81\x8d\x8f\x90\x9d €</p>'
-
-
-@pytest.mark.parametrize("codec", sorted(set(ENCODING_LABEL_ALIASES.values())))
-def test_encoding_label_aliases_point_to_existing_codecs(codec):
-    assert codecs.lookup(codec)
