@@ -246,8 +246,15 @@ def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, te
     assert decoded_html == html
 
 
-def test_bytes_undefined_in_cp1252_are_decoded_like_browsers():
-    html = b'<meta charset="iso-8859-1"><p>\x81\x8d\x8f\x90\x9d \x80</p>'
+@pytest.mark.parametrize(("label", "undefined_bytes"), [
+    ("iso-8859-1", b"\x81\x8d\x8f\x90\x9d"),
+    ("windows-1250", b"\x81\x83\x88\x90\x98"),
+    ("windows-1251", b"\x98"),
+    ("iso-8859-9", b"\x81\x8d\x8e\x8f\x90\x9d\x9e"),
+    ("windows-1258", b"\x81\x8a\x8d\x8e\x8f\x90\x9a\x9d\x9e"),
+])
+def test_bytes_undefined_in_windows_codecs_are_decoded_like_browsers(label, undefined_bytes):
+    html = b'<meta charset="' + label.encode("ascii") + b'"><p>' + undefined_bytes + b'</p>'
     decoded_html = decode_html(html, errors="strict")
 
-    assert decoded_html == '<meta charset="iso-8859-1"><p>\x81\x8d\x8f\x90\x9d €</p>'
+    assert decoded_html == '<meta charset="%s"><p>%s</p>' % (label, undefined_bytes.decode("latin-1"))

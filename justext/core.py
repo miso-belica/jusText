@@ -110,8 +110,8 @@ def _decode(data, encoding, errors):
 
 def _decode_as_c1_controls(error):
     """
-    Decodes the bytes undefined in cp1252 (0x81, 0x8D, 0x8F, 0x90, 0x9D)
-    to the C1 control characters of the same value, as browsers do.
+    Decodes the bytes undefined in a windows codec (0x81, 0x8D, 0x8F, 0x90,
+    0x9D in cp1252) to the C1 control characters of the same value, as browsers do.
     """
     return error.object[error.start:error.end].decode("latin-1"), error.end
 
@@ -147,9 +147,10 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         declared_encoding = _CODEC_BY_LABEL.get(declared_encoding.lower(), declared_encoding)
         # proceed unknown encoding as if it wasn't found at all
         with ignored(LookupError):
-            if codecs.lookup(declared_encoding).name == "cp1252":
-                # like browsers, so it never fails, the same as latin-1 for "iso-8859-1" did
-                return html.decode("cp1252", "justext.c1_controls")
+            codec = codecs.lookup(declared_encoding).name
+            # their undefined bytes are all in 0x80-0x9F, so decoding never fails, like in browsers
+            if codec in ("cp1250", "cp1251", "cp1252", "cp1254", "cp1258"):
+                return html.decode(codec, "justext.c1_controls")
             return _decode(html, declared_encoding, errors)
 
     # unknown encoding
