@@ -103,9 +103,13 @@ try:
         else:
             stoplist = set([line.strip() for line in 
                 codecs.open(STOPLISTS[language], 'r', 'utf-8')])
-        paragraphs = justext.justext(html_text, stoplist, length_low, length_high,
-                stopwords_low, stopwords_high, max_link_density, max_good_distance,
-                max_heading_distance, no_headings, enc_errors='ignore')
+        paragraphs = justext.justext(html_text, stoplist,
+                length_low=length_low, length_high=length_high,
+                stopwords_low=stopwords_low, stopwords_high=stopwords_high,
+                max_link_density=max_link_density,
+                max_good_distance=max_good_distance,
+                max_heading_distance=max_heading_distance,
+                no_headings=no_headings, enc_errors='ignore')
 
         for i, paragraph in enumerate(paragraphs):
             word_sequence = []
