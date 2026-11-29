@@ -3,7 +3,7 @@
 import bz2
 from collections import Counter
 
-from build_stoplists import count_words, extract_text, pick_stopwords
+from build_stoplists import count_words, download_dump, extract_text, pick_stopwords
 
 DUMP = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.10/" xml:lang="sk">
   <siteinfo>
@@ -27,6 +27,17 @@ DUMP = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.10/" xml:lang=
   </page>
 </mediawiki>
 """
+
+
+def test_downloads_latest_dump_of_language_into_directory(tmp_path):
+    mirror = tmp_path / "mirror" / "skwiki" / "latest"
+    mirror.mkdir(parents=True)
+    (mirror / "skwiki-latest-pages-articles.xml.bz2").write_bytes(b"dump")
+
+    dump = download_dump("sk", tmp_path / "dumps", base_url=(tmp_path / "mirror").as_uri())
+
+    assert dump == tmp_path / "dumps" / "skwiki-latest-pages-articles.xml.bz2"
+    assert dump.read_bytes() == b"dump"
 
 
 def test_extracts_plain_text_from_compressed_wikipedia_dump(tmp_path):
