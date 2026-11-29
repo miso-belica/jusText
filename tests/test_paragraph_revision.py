@@ -66,6 +66,13 @@ def test_zero_max_good_distance_finds_no_neighbour():
     assert revised("short", "short", max_good_distance=0) == ["bad", "bad"]
 
 
+def test_neighbour_exactly_max_good_distance_away_is_found():
+    cf_classes = ["good", "short", "short", "good"]
+
+    assert revised(*cf_classes, max_good_distance=2) == ["good"] * 4
+    assert revised(*cf_classes, max_good_distance=1) == ["good", "bad", "bad", "good"]
+
+
 def test_short_heading_before_good_paragraph_is_good():
     assert revised(paragraph("short", heading=True), "good") == ["good", "good"]
     # the same paragraph without being a heading
