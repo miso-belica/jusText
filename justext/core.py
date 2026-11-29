@@ -111,10 +111,7 @@ def _decode(data, encoding, errors):
 
 
 def _decode_as_c1_controls(error):
-    """
-    Decodes the bytes undefined in a windows codec (0x81, 0x8D, 0x8F, 0x90,
-    0x9D in cp1252) to the C1 control characters of the same value, as browsers do.
-    """
+    "Decodes undefined bytes to the C1 control characters of the same value."
     return error.object[error.start:error.end].decode("latin-1"), error.end
 
 
