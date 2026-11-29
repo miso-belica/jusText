@@ -43,6 +43,16 @@ def test_writes_stoplist_named_after_language(tmp_path):
     assert stoplist.read_bytes() == b"Bratislava\nje\nhlavn\xc3\xa9\n"
 
 
+def test_accepts_language_codes_with_dashes(tmp_path):
+    dumps = tmp_path / "dumps"
+    dumps.mkdir()
+    (dumps / "zh_yuewiki-latest-pages-articles.xml.bz2").write_bytes(bz2.compress(DUMP.encode("utf-8")))
+
+    main(["zh-yue"], dumps_dir=dumps, stoplists_dir=tmp_path / "stoplists")
+
+    assert (tmp_path / "stoplists" / "Cantonese.txt").exists()
+
+
 def test_downloads_latest_dump_of_language_into_directory(tmp_path):
     mirror = tmp_path / "mirror" / "skwiki" / "latest"
     mirror.mkdir(parents=True)

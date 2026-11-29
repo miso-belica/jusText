@@ -28,10 +28,11 @@ def main(argv, dumps_dir=HERE / "dumps", stoplists_dir=HERE.parent.parent / "jus
     names = dict(line.split(",", 1) for line in read_lines(HERE / "wiki-lang_codes.csv"))
 
     for code in languages:
-        print(f"Building stop words for {names[code]} ({code})", file=sys.stderr)
+        name = names[code.replace("-", "_")]
+        print(f"Building stop words for {name} ({code})", file=sys.stderr)
         dump = download_dump(code, dumps_dir)
         stopwords = pick_stopwords(count_words(extract_text(dump)))
-        stoplist = Path(stoplists_dir) / f"{names[code]}.txt"
+        stoplist = Path(stoplists_dir) / f"{name}.txt"
         stoplist.parent.mkdir(parents=True, exist_ok=True)
         stoplist.write_text("".join(word + "\n" for word in stopwords), encoding="utf-8", newline="\n")
 
