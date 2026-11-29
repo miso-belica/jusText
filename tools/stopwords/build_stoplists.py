@@ -12,6 +12,8 @@ def pick_stopwords(counts):
     stopwords = []
     covered = 0
     for word, count in counts.most_common():
+        if not any(c.isalpha() for c in word):
+            continue
         stopwords.append(word)
         covered += count / total
         if covered >= CORPUS_COVERAGE:
