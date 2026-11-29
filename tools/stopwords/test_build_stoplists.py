@@ -1,6 +1,41 @@
+"""Run with: uv run --no-project --with pytest --with wikiextractor==3.1.0 pytest tools/stopwords -o addopts="" """
+
+import bz2
 from collections import Counter
 
-from build_stoplists import count_words, pick_stopwords
+from build_stoplists import count_words, extract_text, pick_stopwords
+
+DUMP = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.10/" xml:lang="sk">
+  <siteinfo>
+    <sitename>Wikipédia</sitename>
+    <dbname>skwiki</dbname>
+    <base>https://sk.wikipedia.org/wiki/Hlavn%C3%A1_str%C3%A1nka</base>
+    <namespaces>
+      <namespace key="0" case="first-letter" />
+      <namespace key="10" case="first-letter">Šablóna</namespace>
+    </namespaces>
+  </siteinfo>
+  <page>
+    <title>Bratislava</title>
+    <ns>0</ns>
+    <id>1</id>
+    <revision>
+      <id>1</id>
+      <text xml:space="preserve">{{Infobox mesto}}
+'''Bratislava''' je [[hlavné mesto]] [[Slovensko|Slovenska]].</text>
+    </revision>
+  </page>
+</mediawiki>
+"""
+
+
+def test_extracts_plain_text_from_compressed_wikipedia_dump(tmp_path):
+    dump = tmp_path / "skwiki-latest-pages-articles.xml.bz2"
+    dump.write_bytes(bz2.compress(DUMP.encode("utf-8")))
+
+    text = " ".join(extract_text(dump))
+
+    assert text.split() == ["Bratislava", "je", "hlavné", "mesto", "Slovenska."]
 
 
 def test_counts_whitespace_separated_words_across_lines():
