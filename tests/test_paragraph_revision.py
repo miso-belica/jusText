@@ -29,3 +29,14 @@ def test_lone_good_paragraph_stays_good():
 def test_lone_not_good_paragraph_becomes_bad(cf_class):
     # the document edges count as bad neighbours
     assert revised(cf_class) == ["bad"]
+
+
+@pytest.mark.parametrize("cf_classes, expected", [
+    (["good", "short", "good"], ["good", "good", "good"]),
+    (["good", "short", "short", "good"], ["good", "good", "good", "good"]),
+    (["bad", "short", "bad"], ["bad", "bad", "bad"]),
+    (["good", "short", "bad"], ["good", "bad", "bad"]),
+    (["bad", "short", "good"], ["bad", "bad", "good"]),
+])
+def test_short_paragraphs_take_class_from_good_or_bad_neighbours(cf_classes, expected):
+    assert revised(*cf_classes) == expected
