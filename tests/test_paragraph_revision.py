@@ -61,6 +61,11 @@ def test_neargood_paragraph_is_good_unless_both_neighbours_are_bad(cf_classes, e
     assert revised(*cf_classes) == expected
 
 
+def test_zero_max_good_distance_finds_no_neighbour():
+    assert revised("good", "short", "good", max_good_distance=0) == ["good", "bad", "good"]
+    assert revised("short", "short", max_good_distance=0) == ["bad", "bad"]
+
+
 def test_short_heading_before_good_paragraph_is_good():
     assert revised(paragraph("short", heading=True), "good") == ["good", "good"]
     # the same paragraph without being a heading
