@@ -67,5 +67,14 @@ def test_short_heading_before_good_paragraph_is_good():
     assert revised("short", "good") == ["bad", "good"]
 
 
+def test_short_heading_before_good_paragraph_counts_as_neargood():
+    short_heading = paragraph("short", heading=True)
+
+    result = revised("good", "short", short_heading, "bad", "good")
+
+    # so the short paragraph above has neargood on its bad side
+    assert result == ["good", "good", "good", "bad", "good"]
+
+
 def test_bad_heading_before_good_paragraph_stays_bad():
     assert revised(paragraph("bad", heading=True), "good") == ["bad", "good"]
