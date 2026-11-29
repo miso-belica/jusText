@@ -10,3 +10,6 @@ __pycache__
 
 # project files
 .idea
+
+# temporary files
+/tools/stopwords/dumps
