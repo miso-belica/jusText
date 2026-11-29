@@ -226,3 +226,36 @@ def test_strict_mode_raises_decode_error(html, codec, kwargs):
 
     assert isinstance(raised.value, JustextError)
     assert raised.value.args == expected.value.args
+
+
+@pytest.mark.parametrize("label, browser_encoding, text", [
+    ("iso-8859-1", "cp1252", "“hi” €"),
+    ("ISO-8859-1", "cp1252", "“hi” €"),
+    ("gb2312", "gb18030", "镕 𠀀"),
+    ("shift_jis", "cp932", "①"),
+    ("euc-kr", "cp949", "똠"),
+    ("utf-16", "utf-8", "ľščťž"),
+    ("iso-8859-11", "cp874", "ไทย €"),
+    ("logical", "iso8859-8", "שלום"),
+    ("iso-8859-9", "cp1254", "“Merhaba” €"),
+])
+def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, text):
+    html = '<meta charset="%s"><p>%s</p>' % (label, text)
+    decoded_html = decode_html(html.encode(browser_encoding))
+
+    assert_strings_equal(html, decoded_html)
+
+
+@pytest.mark.parametrize("label, c1_controls", [
+    ("iso-8859-1", "\x81\x8d\x8f\x90\x9d"),
+    ("windows-1250", "\x81\x83\x88\x90\x98"),
+    ("windows-1251", "\x98"),
+    ("iso-8859-9", "\x81\x8d\x8e\x8f\x90\x9d\x9e"),
+    ("windows-1258", "\x81\x8a\x8d\x8e\x8f\x90\x9a\x9d\x9e"),
+])
+def test_bytes_undefined_in_windows_codecs_are_decoded_like_browsers(label, c1_controls):
+    html = '<meta charset="%s"><p>%s</p>' % (label, c1_controls)
+    # latin-1 encodes each C1 control to the byte of the same value
+    decoded_html = decode_html(html.encode("latin-1"), errors="strict")
+
+    assert_strings_equal(html, decoded_html)

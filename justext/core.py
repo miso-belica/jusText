@@ -47,6 +47,27 @@ PARAGRAPH_TAGS = frozenset({
 DEFAULT_ENCODING = 'utf8'
 DEFAULT_ENC_ERRORS = 'replace'
 CHARSET_META_TAG_PATTERN = re.compile(br"""<meta[^>]+charset=["']?([^'"/>\s]+)""", re.IGNORECASE)
+# <meta charset> labels that browsers decode with another codec than Python does
+# https://encoding.spec.whatwg.org/#names-and-labels
+_BROWSER_CODEC_LABELS = {
+    "cp1252": ["ansi_x3.4-1968", "ascii", "cp819", "csisolatin1", "ibm819", "iso-8859-1", "iso-ir-100",
+               "iso8859-1", "iso88591", "iso_8859-1", "iso_8859-1:1987", "l1", "latin1", "us-ascii", "x-cp1252"],
+    "gb18030": ["chinese", "csgb2312", "csiso58gb231280", "gb2312", "gb_2312", "gb_2312-80", "gbk", "iso-ir-58",
+                "x-gbk"],
+    # close to browsers, not identical: a few code points differ (0x8160 is U+FF5E, not U+301C)
+    "cp932": ["csshiftjis", "ms932", "ms_kanji", "shift-jis", "shift_jis", "sjis", "windows-31j", "x-sjis"],
+    "cp949": ["cseuckr", "csksc56011987", "euc-kr", "iso-ir-149", "korean", "ks_c_5601-1987", "ks_c_5601-1989",
+              "ksc5601", "ksc_5601", "windows-949"],
+    # an ASCII-compatible <meta> can't be in UTF-16, browsers use UTF-8 then
+    "utf-8": ["utf-16", "utf-16le", "utf-16be"],
+    "cp874": ["dos-874", "iso-8859-11", "iso8859-11", "iso885911", "tis-620", "windows-874"],
+    "iso8859-8": ["csiso88598i", "iso-8859-8-i", "logical"],
+    "cp1254": ["csisolatin5", "iso-8859-9", "iso-ir-148", "iso8859-9", "iso88599", "iso_8859-9",
+               "iso_8859-9:1989", "l5", "latin5"],
+}
+_CODEC_BY_LABEL = {label: codec for codec, labels in _BROWSER_CODEC_LABELS.items() for label in labels}
+# windows codecs whose undefined bytes are all in 0x80-0x9F, browsers decode them to C1 controls
+_C1_CONTROL_CODECS = frozenset({"cp1250", "cp1251", "cp1252", "cp1254", "cp1258"})
 GOOD_OR_BAD = {'good', 'bad'}
 
 
@@ -89,6 +110,14 @@ def _decode(data, encoding, errors):
         raise JustextDecodeError(*e.args)
 
 
+def _decode_as_c1_controls(error):
+    "Decodes undefined bytes to the C1 control characters of the same value."
+    return error.object[error.start:error.end].decode("latin-1"), error.end
+
+
+codecs.register_error("justext.c1_controls", _decode_as_c1_controls)
+
+
 def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=DEFAULT_ENC_ERRORS):
     """
     Converts a `html` containing an HTML page into Unicode.
@@ -114,9 +143,11 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
     match = CHARSET_META_TAG_PATTERN.search(html)
     if match:
         declared_encoding = match.group(1).decode("ASCII")
+        declared_encoding = _CODEC_BY_LABEL.get(declared_encoding.lower(), declared_encoding)
         # proceed unknown encoding as if it wasn't found at all
         with ignored(LookupError):
-            return _decode(html, declared_encoding, errors)
+            codec = codecs.lookup(declared_encoding).name
+            return _decode(html, codec, "justext.c1_controls" if codec in _C1_CONTROL_CODECS else errors)
 
     # unknown encoding
     try:
