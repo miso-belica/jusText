@@ -70,6 +70,7 @@ def extract_text(dump_path):
 
 
 def count_words(lines):
+    # Keeps punctuation attached ("roka,") because jusText also splits paragraphs on whitespace only.
     return Counter(word for line in lines for word in line.lower().split())
 
 
