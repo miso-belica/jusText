@@ -59,3 +59,13 @@ def test_neargood_on_bad_side_makes_short_paragraph_good(cf_classes, expected):
 ])
 def test_neargood_paragraph_is_good_unless_both_neighbours_are_bad(cf_classes, expected):
     assert revised(*cf_classes) == expected
+
+
+def test_short_heading_before_good_paragraph_is_good():
+    assert revised(paragraph("short", heading=True), "good") == ["good", "good"]
+    # the same paragraph without being a heading
+    assert revised("short", "good") == ["bad", "good"]
+
+
+def test_bad_heading_before_good_paragraph_stays_bad():
+    assert revised(paragraph("bad", heading=True), "good") == ["bad", "good"]
