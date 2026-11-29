@@ -243,7 +243,7 @@ def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, te
     html = '<meta charset="%s"><p>%s</p>' % (label, text)
     decoded_html = decode_html(html.encode(browser_encoding))
 
-    assert decoded_html == html
+    assert_strings_equal(html, decoded_html)
 
 
 @pytest.mark.parametrize("label, c1_controls", [
@@ -258,4 +258,4 @@ def test_bytes_undefined_in_windows_codecs_are_decoded_like_browsers(label, c1_c
     # latin-1 encodes each C1 control to the byte of the same value
     decoded_html = decode_html(html.encode("latin-1"), errors="strict")
 
-    assert decoded_html == html
+    assert_strings_equal(html, decoded_html)
