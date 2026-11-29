@@ -360,7 +360,7 @@ def get_prev_neighbour(i, paragraphs, ignore_neargood,
     otherwise 'neargood' can be returned, too.
     """
     return _get_neighbour(i, paragraphs, ignore_neargood, -1,
-        max(i - max_good_distance, -1))
+        max(i - max_good_distance - 1, -1))
 
 
 def get_next_neighbour(i, paragraphs, ignore_neargood,
@@ -372,7 +372,7 @@ def get_next_neighbour(i, paragraphs, ignore_neargood,
     otherwise 'neargood' can be returned, too.
     """
     return _get_neighbour(i, paragraphs, ignore_neargood, 1,
-        min(i + max_good_distance, len(paragraphs)))
+        min(i + max_good_distance + 1, len(paragraphs)))
 
 
 def revise_paragraph_classification(paragraphs, max_heading_distance=MAX_HEADING_DISTANCE_DEFAULT,
