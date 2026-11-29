@@ -4,6 +4,7 @@
 # ///
 """Builds stop-word lists from Wikipedia dumps."""
 
+import argparse
 import shutil
 import subprocess
 import sys
@@ -11,9 +12,32 @@ from collections import Counter
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+HERE = Path(__file__).parent
 CORPUS_COVERAGE = 0.5
 DUMPS_URL = "https://dumps.wikimedia.org"
 USER_AGENT = "jusText-stoplist-builder (https://github.com/miso-belica/jusText)"
+
+
+def main(argv, dumps_dir=HERE / "dumps", stoplists_dir=HERE.parent.parent / "justext" / "stoplists"):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "languages", nargs="*", metavar="LANGUAGE",
+        help="Wikipedia language codes, e.g. sk cs (default: all with 10k+ articles)",
+    )
+    languages = parser.parse_args(argv).languages or read_lines(HERE / "wiki-lang_codes-10k_art_plus.csv")
+    names = dict(line.split(",", 1) for line in read_lines(HERE / "wiki-lang_codes.csv"))
+
+    for code in languages:
+        print(f"Building stop words for {names[code]} ({code})", file=sys.stderr)
+        dump = download_dump(code, dumps_dir)
+        stopwords = pick_stopwords(count_words(extract_text(dump)))
+        stoplist = Path(stoplists_dir) / f"{names[code]}.txt"
+        stoplist.parent.mkdir(parents=True, exist_ok=True)
+        stoplist.write_text("".join(word + "\n" for word in stopwords), encoding="utf-8", newline="\n")
+
+
+def read_lines(path):
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def download_dump(language_code, directory, base_url=DUMPS_URL):
@@ -60,3 +84,7 @@ def pick_stopwords(counts):
         if covered >= CORPUS_COVERAGE:
             break
     return stopwords
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
