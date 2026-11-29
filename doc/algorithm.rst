@@ -66,7 +66,7 @@ classified by looking at the surrounding blocks.
 Preprocessing
 -------------
 
-In the preprocessing stage, the contents of ``<header>``, ``<style>`` and ``<script>`` tags are removed. The contents of ``<select>`` tags are immediately labeled as bad (boilerplate). The same applies to blocks containing a copyright symbol ©.
+In the preprocessing stage, the contents of ``<head>``, ``<nav>``, ``<select>``, ``<style>`` and ``<script>`` tags are removed. The same applies to ``<footer>`` tags, except a ``<footer>`` inside ``<blockquote>``, which holds the attribution of the quote. Blocks containing a copyright symbol © are demoted by one step after the context-free classification: *good* blocks become *near-good* and *short* blocks become *bad*. Other classes are unchanged.
 
 
 Context-free classification
@@ -148,6 +148,8 @@ are typically surrounded by other boilerplate blocks and vice versa. The
 *near-good* blocks usually contain useful corpus data if they occur close to *good* blocks. The *short* blocks are typically only useful if they are surrounded by *good* blocks from both sides. They may, for instance, be a part of a dialogue where each utterance is formatted as a single block. While discarding them may not constitute a loss of significant amount of data, losing the context for the remaining nearby blocks could be a problem.
 
 In the description of the context-sensitive classification, one special case has been intentionally omitted in order to keep it reasonably simple. A sequence of *short* and *near-good* blocks may as well occur at the beginning or at the end of the document. This case is handled as if the edges of the documents were *bad* blocks as the main content is typically located in the middle of the document and the boilerplate near the borders.
+
+Similarly, the delimiting *good* or *bad* block is searched for at most ``MAX_GOOD_DISTANCE`` blocks away (100 by default, see the ``--max-good-distance`` option). Reaching this limit is handled as if the edge of the document was reached, i.e. as a *bad* block. As a consequence, a sequence of more than ``MAX_GOOD_DISTANCE`` *short* blocks (e.g. a very long list) loses its beginning and end even if it is surrounded by *good* blocks, and a sequence about twice as long is lost completely.
 
 
 Headings
