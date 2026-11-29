@@ -1,6 +1,12 @@
 from collections import Counter
 
-from build_stoplists import pick_stopwords
+from build_stoplists import count_words, pick_stopwords
+
+
+def test_counts_whitespace_separated_words_across_lines():
+    lines = ["the cat and\tthe dog\n", "\n", "  the end\n"]
+
+    assert count_words(lines) == Counter({"the": 3, "cat": 1, "and": 1, "dog": 1, "end": 1})
 
 
 def test_picks_most_frequent_words_until_half_of_text_is_covered():

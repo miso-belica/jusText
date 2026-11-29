@@ -4,7 +4,13 @@
 # ///
 """Builds stop-word lists from Wikipedia dumps."""
 
+from collections import Counter
+
 CORPUS_COVERAGE = 0.5
+
+
+def count_words(lines):
+    return Counter(word for line in lines for word in line.split())
 
 
 def pick_stopwords(counts):
