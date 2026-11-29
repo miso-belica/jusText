@@ -40,3 +40,11 @@ def test_lone_not_good_paragraph_becomes_bad(cf_class):
 ])
 def test_short_paragraphs_take_class_from_good_or_bad_neighbours(cf_classes, expected):
     assert revised(*cf_classes) == expected
+
+
+@pytest.mark.parametrize("cf_classes, expected", [
+    (["good", "short", "neargood", "bad"], ["good", "good", "good", "bad"]),
+    (["bad", "neargood", "short", "good"], ["bad", "good", "good", "good"]),
+])
+def test_neargood_on_bad_side_makes_short_paragraph_good(cf_classes, expected):
+    assert revised(*cf_classes) == expected
