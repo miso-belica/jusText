@@ -49,7 +49,7 @@ DEFAULT_ENC_ERRORS = 'replace'
 CHARSET_META_TAG_PATTERN = re.compile(br"""<meta[^>]+charset=["']?([^'"/>\s]+)""", re.IGNORECASE)
 # <meta charset> labels that browsers decode with another codec than Python does
 # https://encoding.spec.whatwg.org/#names-and-labels
-ENCODING_LABEL_ALIASES = {
+_BROWSER_CODEC_LABELS = {
     "cp1252": ["ansi_x3.4-1968", "ascii", "cp819", "csisolatin1", "ibm819", "iso-8859-1", "iso-ir-100",
                "iso8859-1", "iso88591", "iso_8859-1", "iso_8859-1:1987", "l1", "latin1", "us-ascii", "x-cp1252"],
     "gb18030": ["chinese", "csgb2312", "csiso58gb231280", "gb2312", "gb_2312", "gb_2312-80", "gbk", "iso-ir-58",
@@ -65,7 +65,7 @@ ENCODING_LABEL_ALIASES = {
     "cp1254": ["csisolatin5", "iso-8859-9", "iso-ir-148", "iso8859-9", "iso88599", "iso_8859-9",
                "iso_8859-9:1989", "l5", "latin5"],
 }
-_CODEC_BY_LABEL = {label: codec for codec, labels in ENCODING_LABEL_ALIASES.items() for label in labels}
+_CODEC_BY_LABEL = {label: codec for codec, labels in _BROWSER_CODEC_LABELS.items() for label in labels}
 GOOD_OR_BAD = {'good', 'bad'}
 
 
