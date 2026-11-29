@@ -237,6 +237,7 @@ def test_strict_mode_raises_decode_error(html, codec, kwargs):
     ("utf-16", "utf-8", "ľščťž"),
     ("windows-874", "cp874", "ไทย €"),
     ("iso-8859-8-i", "iso8859-8", "שלום"),
+    ("iso-8859-9", "cp1254", "“Merhaba” €"),
 ])
 def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, text):
     html = '<meta charset="%s"><p>%s</p>' % (label, text)

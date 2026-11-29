@@ -62,6 +62,8 @@ ENCODING_LABEL_ALIASES = {
     "utf-8": ["utf-16", "utf-16le", "utf-16be"],
     "cp874": ["dos-874", "iso-8859-11", "iso8859-11", "iso885911", "tis-620", "windows-874"],
     "iso8859-8": ["csiso88598i", "iso-8859-8-i", "logical"],
+    "cp1254": ["csisolatin5", "iso-8859-9", "iso-ir-148", "iso8859-9", "iso88599", "iso_8859-9",
+               "iso_8859-9:1989", "l5", "latin5"],
 }
 _CODEC_BY_LABEL = {label: codec for codec, labels in ENCODING_LABEL_ALIASES.items() for label in labels}
 GOOD_OR_BAD = {'good', 'bad'}
