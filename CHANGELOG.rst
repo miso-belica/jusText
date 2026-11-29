@@ -17,6 +17,7 @@ Unreleased ()
 - *FEATURE:* New parameter ``max_good_distance`` (CLI ``--max-good-distance``) limits how far the context-sensitive classification looks for a good neighbouring paragraph. Defaults to 100 paragraphs, previously the whole document was searched.
 - *BUG FIX:* Removed Latin-script words (English words, Roman numerals, wiki markup) from the stop-lists of non-Latin-script languages. Serbian is left as is, since it is written in both scripts.
 - *BUG FIX:* Decode ``<meta charset>`` like browsers do, e.g. ``iso-8859-1`` as ``windows-1252``, and bytes undefined in ``windows-125x`` as C1 controls `#58 <https://github.com/miso-belica/jusText/issues/58>`_.
+- *BUG FIX:* Respect the encoding from the XML declaration of XHTML pages, e.g. ``<?xml version="1.0" encoding="iso-8859-2"?>`` `#26 <https://github.com/miso-belica/jusText/issues/26>`_.
 - *BUG FIX:* A *short* heading close before *good* text is *near-good* again during context-sensitive classification, so *short* blocks around it are kept as documented. Broken since 3.0.0.
 
 3.0.2 (2025-02-25)

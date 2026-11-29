@@ -47,6 +47,7 @@ PARAGRAPH_TAGS = frozenset({
 DEFAULT_ENCODING = 'utf8'
 DEFAULT_ENC_ERRORS = 'replace'
 CHARSET_META_TAG_PATTERN = re.compile(br"""<meta[^>]+charset=["']?([^'"/>\s]+)""", re.IGNORECASE)
+XML_DECLARATION_ENCODING_PATTERN = re.compile(br"""\s*<\?xml[^>]+encoding=["']([^'"]+)""")
 # <meta charset> labels that browsers decode with another codec than Python does
 # https://encoding.spec.whatwg.org/#names-and-labels
 _BROWSER_CODEC_LABELS = {
@@ -98,7 +99,8 @@ def html_to_dom(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
     except ValueError:
         # Unicode strings with encoding declaration are not supported.
         # for XHTML files with encoding declaration, use the declared encoding
-        dom = lxml.html.fromstring(html, parser=lxml.html.HTMLParser())
+        # the HTML parser ignores the XML declaration, so pass the already decoded text in a known encoding
+        dom = lxml.html.fromstring(decoded_html.encode("utf-8"), parser=lxml.html.HTMLParser(encoding="utf-8"))
 
     return dom
 
@@ -140,7 +142,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
     if html.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return _decode(html, "utf-16", errors)
 
-    match = CHARSET_META_TAG_PATTERN.search(html)
+    match = CHARSET_META_TAG_PATTERN.search(html) or XML_DECLARATION_ENCODING_PATTERN.match(html)
     if match:
         declared_encoding = match.group(1).decode("ASCII")
         declared_encoding = _CODEC_BY_LABEL.get(declared_encoding.lower(), declared_encoding)

@@ -204,6 +204,13 @@ def test_utf16_html_to_dom():
     assert_strings_equal("ľščťž", dom.text_content())
 
 
+def test_xhtml_xml_declaration_encoding_html_to_dom():
+    html = '<?xml version="1.0" encoding="iso-8859-2"?>\n<html><body><p>ľščťž</p></body></html>'
+    dom = html_to_dom(html.encode("iso-8859-2"))
+
+    assert_strings_equal("ľščťž", dom.text_content())
+
+
 @pytest.mark.parametrize("html, codec, kwargs", [
     pytest.param("ľščťžäňôě".encode("iso-8859-2"), "utf-8", {}, id="fallback-default"),
     pytest.param(b"\xff", "ascii", {"default_encoding": "ascii"}, id="fallback-ascii"),
