@@ -347,10 +347,12 @@ def classify_paragraphs(paragraphs, stoplist, length_low=LENGTH_LOW_DEFAULT,
 def _prev_neighbours(paragraphs, classes, max_good_distance):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
-    with a class from classes, up to max_good_distance paragraphs far,
-    otherwise 'bad'. It is lazy, so a class changed by the consumer is seen
-    by the following paragraphs.
+    with a class from classes, up to max_good_distance paragraphs far
+    (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
+    the consumer is seen by the following paragraphs.
     """
+    if max_good_distance is None:
+        max_good_distance = float('inf')
     neighbour, neighbour_index = 'bad', float('-inf')
     for i, paragraph in enumerate(paragraphs):
         yield neighbour if i - neighbour_index <= max_good_distance else 'bad'

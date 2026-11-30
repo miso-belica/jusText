@@ -75,6 +75,12 @@ def test_zero_max_good_distance_finds_no_neighbour():
     assert revised("short", "short", max_good_distance=0) == ["bad", "bad"]
 
 
+def test_none_max_good_distance_has_no_limit():
+    cf_classes = ["good"] + ["short"] * 150 + ["good"]
+
+    assert revised(*cf_classes, max_good_distance=None) == ["good"] * len(cf_classes)
+
+
 def test_neighbour_exactly_max_good_distance_away_is_found():
     cf_classes = ["good", "short", "short", "good"]
 
