@@ -18,6 +18,13 @@ else:
 string_types = (bytes, unicode,)
 
 
+# zip must be lazy, Python 2 zip builds the whole list
+try:
+    from itertools import izip as zip
+except ImportError:
+    zip = zip
+
+
 if PY3:
     import urllib.request as urllib
     from urllib.error import URLError

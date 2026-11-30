@@ -22,7 +22,7 @@ except ImportError:
 from lxml.html.clean import Cleaner
 from xml.sax.handler import ContentHandler
 from .paragraph import Paragraph
-from ._compat import unicode, ignored
+from ._compat import unicode, ignored, zip
 from .utils import is_blank
 
 
