@@ -14,7 +14,7 @@ Unreleased ()
 - *BUG FIX:* ``<nav>`` elements are removed before paragraph extraction.
 - *BUG FIX:* ``<figcaption>`` starts a new paragraph, so a caption is no longer glued to the text following the ``<figure>`` element.
 - *BUG FIX:* A paragraph containing the copyright symbol is demoted by one class instead of being rejected outright.
-- *FEATURE:* New parameter ``max_good_distance`` (CLI ``--max-good-distance``) limits how far the context-sensitive classification looks for a good neighbouring paragraph. Defaults to 100 paragraphs, previously the whole document was searched.
+- *FEATURE:* New parameter ``max_good_distance`` (CLI ``--max-good-distance``) can limit how far, in paragraphs, the context-sensitive classification looks for a good neighbouring paragraph. There is no limit by default, so the whole document is searched as before.
 - *BUG FIX:* Context-sensitive classification takes linear time, pages with tens of thousands of short paragraphs no longer take minutes `#43 <https://github.com/miso-belica/jusText/issues/43>`_.
 - *INCOMPATIBLE CHANGE:* Removed ``get_prev_neighbour()`` and ``get_next_neighbour()`` from ``justext.core``. They were internal helpers of ``revise_paragraph_classification()``.
 - *BUG FIX:* Removed Latin-script words (English words, Roman numerals, wiki markup) from the stop-lists of non-Latin-script languages. Serbian is left as is, since it is written in both scripts.
