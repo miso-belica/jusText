@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from justext.core import PathInfo, revise_paragraph_classification
@@ -61,9 +63,28 @@ def test_neargood_paragraph_is_good_unless_both_neighbours_are_bad(cf_classes, e
     assert revised(*cf_classes) == expected
 
 
+def test_revised_neargood_paragraph_is_neighbour_of_the_next_one():
+    result = revised("good", "neargood", "neargood", "bad", max_good_distance=1)
+
+    # the good paragraph is too far for the second neargood, the first one is not
+    assert result == ["good", "good", "good", "bad"]
+
+
 def test_zero_max_good_distance_finds_no_neighbour():
     assert revised("good", "short", "good", max_good_distance=0) == ["good", "bad", "good"]
     assert revised("short", "short", max_good_distance=0) == ["bad", "bad"]
+
+
+def test_none_max_good_distance_has_no_limit():
+    cf_classes = ["good"] + ["short"] * 150 + ["good"]
+
+    assert revised(*cf_classes, max_good_distance=None) == ["good"] * len(cf_classes)
+
+
+def test_neighbour_lookup_has_no_limit_by_default():
+    cf_classes = ["good"] + ["short"] * 150 + ["good"]
+
+    assert revised(*cf_classes) == ["good"] * len(cf_classes)
 
 
 def test_neighbour_exactly_max_good_distance_away_is_found():
@@ -99,3 +120,15 @@ def test_short_heading_between_bad_paragraphs_is_good_close_before_good_one():
 
 def test_bad_heading_before_good_paragraph_stays_bad():
     assert revised(paragraph("bad", heading=True), "good") == ["bad", "good"]
+
+
+def test_long_run_of_short_paragraphs_is_revised_in_linear_time():
+    cf_classes = ["good"] + ["short"] * 5_000 + ["good"]
+
+    start = time.perf_counter()
+    result = revised(*cf_classes, max_good_distance=len(cf_classes))
+    elapsed = time.perf_counter() - start
+
+    assert result == ["good"] * len(cf_classes)
+    # the quadratic lookup takes seconds, the linear one milliseconds
+    assert elapsed < 0.5
