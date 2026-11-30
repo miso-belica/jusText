@@ -32,7 +32,8 @@ length_high_str = form.getfirst('length_high', str(justext.core.LENGTH_HIGH_DEFA
 stopwords_low_str = form.getfirst('stopwords_low', str(justext.core.STOPWORDS_LOW_DEFAULT))
 stopwords_high_str = form.getfirst('stopwords_high', str(justext.core.STOPWORDS_HIGH_DEFAULT))
 max_link_density_str = form.getfirst('max_link_density', str(justext.core.MAX_LINK_DENSITY_DEFAULT))
-max_good_distance_str = form.getfirst('max_good_distance', str(justext.core.MAX_GOOD_DISTANCE_DEFAULT))
+# empty means no limit
+max_good_distance_str = form.getfirst('max_good_distance', '')
 max_heading_distance_str = form.getfirst('max_heading_distance', str(justext.core.MAX_HEADING_DISTANCE_DEFAULT))
 
 class FormInputError(Exception):
@@ -62,7 +63,7 @@ try:
     except ValueError:
         input_errors.append("Max link density: float value required")
     try:
-        max_good_distance = int(max_good_distance_str)
+        max_good_distance = int(max_good_distance_str) if max_good_distance_str else None
     except ValueError:
         input_errors.append("Max good distance: integer value required")
     try:

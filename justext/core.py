@@ -37,7 +37,7 @@ NO_HEADINGS_DEFAULT = False
 MAX_HEADING_DISTANCE_DEFAULT = 200
 # Maximum distance (in paragraphs) of a short/near-good paragraph from a good
 # paragraph for the good one to be taken into account as its neighbour.
-MAX_GOOD_DISTANCE_DEFAULT = 100
+MAX_GOOD_DISTANCE_DEFAULT = None
 PARAGRAPH_TAGS = frozenset({
     'body', 'blockquote', 'caption', 'center', 'col', 'colgroup', 'dd',
     'div', 'dl', 'dt', 'fieldset', 'figcaption', 'form', 'legend', 'optgroup',

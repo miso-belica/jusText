@@ -58,7 +58,7 @@ Advanced options:
   --stopwords-high=FLOAT (default %(stopwords_high)f)
   --max-link-density=FLOAT (default %(max_link_density)f)
   --max-heading-distance=INT (default %(max_heading_distance)i)
-  --max-good-distance=INT (default %(max_good_distance)i)
+  --max-good-distance=INT (default no limit)
 """ % {
     'progname': os.path.basename(os.path.basename(sys.argv[0])),
     'length_low': LENGTH_LOW_DEFAULT,
@@ -67,7 +67,6 @@ Advanced options:
     'stopwords_high': STOPWORDS_HIGH_DEFAULT,
     'max_link_density': MAX_LINK_DENSITY_DEFAULT,
     'max_heading_distance': MAX_HEADING_DISTANCE_DEFAULT,
-    'max_good_distance': MAX_GOOD_DISTANCE_DEFAULT,
     'default_encoding': DEFAULT_ENCODING,
     'default_enc_errors': DEFAULT_ENC_ERRORS,
 }
