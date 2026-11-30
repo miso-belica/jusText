@@ -344,40 +344,6 @@ def classify_paragraphs(paragraphs, stoplist, length_low=LENGTH_LOW_DEFAULT,
                 paragraph.cf_class = 'bad'
 
 
-def _get_neighbour(i, paragraphs, ignore_neargood, inc, boundary):
-    for j in range(i + inc, boundary, inc):
-        c = paragraphs[j].class_type
-        if c in GOOD_OR_BAD:
-            return c
-        if c == 'neargood' and not ignore_neargood:
-            return c
-    return 'bad'
-
-
-def get_prev_neighbour(i, paragraphs, ignore_neargood,
-        max_good_distance=MAX_GOOD_DISTANCE_DEFAULT):
-    """
-    Return the class of the paragraph at the top end of the short/neargood
-    paragraphs block, up to max_good_distance paragraphs far. If
-    ignore_neargood is True, than only 'bad' or 'good' can be returned,
-    otherwise 'neargood' can be returned, too.
-    """
-    return _get_neighbour(i, paragraphs, ignore_neargood, -1,
-        max(i - max_good_distance - 1, -1))
-
-
-def get_next_neighbour(i, paragraphs, ignore_neargood,
-        max_good_distance=MAX_GOOD_DISTANCE_DEFAULT):
-    """
-    Return the class of the paragraph at the bottom end of the short/neargood
-    paragraphs block, up to max_good_distance paragraphs far. If
-    ignore_neargood is True, than only 'bad' or 'good' can be returned,
-    otherwise 'neargood' can be returned, too.
-    """
-    return _get_neighbour(i, paragraphs, ignore_neargood, 1,
-        min(i + max_good_distance + 1, len(paragraphs)))
-
-
 def _prev_neighbours(paragraphs, classes, max_good_distance):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
