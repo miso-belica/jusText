@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from justext.core import PathInfo, revise_paragraph_classification
@@ -107,3 +109,14 @@ def test_short_heading_between_bad_paragraphs_is_good_close_before_good_one():
 def test_bad_heading_before_good_paragraph_stays_bad():
     assert revised(paragraph("bad", heading=True), "good") == ["bad", "good"]
 
+
+def test_long_run_of_short_paragraphs_is_revised_in_linear_time():
+    cf_classes = ["good"] + ["short"] * 5_000 + ["good"]
+
+    start = time.perf_counter()
+    result = revised(*cf_classes, max_good_distance=len(cf_classes))
+    elapsed = time.perf_counter() - start
+
+    assert result == ["good"] * len(cf_classes)
+    # the quadratic lookup takes seconds, the linear one milliseconds
+    assert elapsed < 0.5
