@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 4.0.0 (2026-12-01)
 - **INCOMPATIBLE CHANGE:** Requires Python 3.8 or newer. pip on older Pythons keeps installing 3.0.2.
 - **FEATURE:** Officially support Python 3.10 to 3.15. Python 3.9 and below still work but are no longer tested in CI.
 - **BUG FIX:** Respect UTF-8 and UTF-16 byte order marks when decoding HTML [#55](https://github.com/miso-belica/jusText/pull/55).
