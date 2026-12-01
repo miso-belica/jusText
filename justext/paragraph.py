@@ -13,6 +13,7 @@ HEADINGS_PATTERN = re.compile(r"\bh\d\b")
 
 class Paragraph(object):
     """Object representing one block of text in HTML."""
+
     def __init__(self, path):
         self.dom_path = path.dom
         self.xpath = path.xpath

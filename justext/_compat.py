@@ -15,7 +15,10 @@ if PY3:
 else:
     bytes = str
     unicode = unicode
-string_types = (bytes, unicode,)
+string_types = (
+    bytes,
+    unicode,
+)
 
 
 # zip must be lazy, Python 2 zip builds the whole list
@@ -30,20 +33,21 @@ if PY3:
     from urllib.error import URLError
 else:
     import urllib2 as urllib
+
     URLError = urllib.URLError
 
 
 try:
-	from contextlib import ignored
+    from contextlib import ignored
 except ImportError:
-	from contextlib import contextmanager
+    from contextlib import contextmanager
 
-	@contextmanager
-	def ignored(*exceptions):
-		try:
-			yield
-		except tuple(exceptions):
-			pass
+    @contextmanager
+    def ignored(*exceptions):
+        try:
+            yield
+        except tuple(exceptions):
+            pass
 
 
 # note that cgi is depecrated and removed since 3.8

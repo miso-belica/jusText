@@ -8,8 +8,7 @@ import pytest
 from justext.utils import is_blank, normalize_whitespace, get_stoplists, get_stoplist
 
 
-class TestStringUtils():
-
+class TestStringUtils:
     def test_empty_string_is_blank(self):
         assert is_blank("")
 
@@ -17,10 +16,10 @@ class TestStringUtils():
         assert is_blank(" ")
 
     def test_string_with_nobreak_space_is_blank(self):
-        assert is_blank("\u00A0\t ")
+        assert is_blank("\u00a0\t ")
 
     def test_string_with_narrow_nobreak_space_is_blank(self):
-        assert is_blank("\u202F \t")
+        assert is_blank("\u202f \t")
 
     def test_string_with_spaces_is_blank(self):
         assert is_blank("    ")
@@ -55,7 +54,7 @@ class TestStringUtils():
         assert expected == normalize_whitespace(string)
 
     def test_normalize_non_break_spaces(self):
-        string = "\u00A0\t €\u202F \t"
+        string = "\u00a0\t €\u202f \t"
         expected = " € "
         assert expected == normalize_whitespace(string)
 
@@ -65,32 +64,114 @@ class TestStringUtils():
         assert expected == normalize_whitespace(string)
 
 
-class TestStoplistsUtils():
-
+class TestStoplistsUtils:
     def test_get_stopwords_list(self):
         stopwords = get_stoplists()
 
-        assert stopwords == frozenset((
-            "Afrikaans", "Albanian", "Arabic", "Aragonese", "Armenian",
-            "Aromanian", "Asturian", "Azerbaijani", "Basque", "Belarusian",
-            "Belarusian_Taraskievica", "Bengali", "Bishnupriya_Manipuri",
-            "Bosnian", "Breton", "Bulgarian", "Catalan", "Cebuano", "Croatian",
-            "Czech", "Danish", "Dutch", "English", "Esperanto", "Estonian",
-            "Finnish", "French", "Galician", "Georgian", "German", "Greek",
-            "Gujarati", "Haitian", "Hebrew", "Hindi", "Hungarian", "Chuvash",
-            "Icelandic", "Ido", "Igbo", "Indonesian", "Irish", "Italian",
-            "Javanese", "Kannada", "Kazakh", "Korean", "Kurdish", "Kyrgyz",
-            "Latin", "Latvian", "Lithuanian", "Lombard", "Low_Saxon",
-            "Luxembourgish", "Macedonian", "Malay", "Malayalam", "Maltese",
-            "Marathi", "Neapolitan", "Nepali", "Newar", "Norwegian_Bokmal",
-            "Norwegian_Nynorsk", "Occitan", "Persian", "Piedmontese", "Polish",
-            "Portuguese", "Quechua", "Romanian", "Russian", "Samogitian",
-            "Serbian", "Serbo_Croatian", "Sicilian", "Simple_English", "Slovak",
-            "Slovenian", "Spanish", "Sundanese", "Swahili", "Swedish",
-            "Tagalog", "Tamil", "Telugu", "Turkish", "Turkmen", "Ukrainian",
-            "Urdu", "Uzbek", "Vietnamese", "Volapuk", "Walloon", "Waray_Waray",
-            "Welsh", "West_Frisian", "Western_Panjabi", "Yoruba",
-        ))
+        assert stopwords == frozenset(
+            (
+                "Afrikaans",
+                "Albanian",
+                "Arabic",
+                "Aragonese",
+                "Armenian",
+                "Aromanian",
+                "Asturian",
+                "Azerbaijani",
+                "Basque",
+                "Belarusian",
+                "Belarusian_Taraskievica",
+                "Bengali",
+                "Bishnupriya_Manipuri",
+                "Bosnian",
+                "Breton",
+                "Bulgarian",
+                "Catalan",
+                "Cebuano",
+                "Croatian",
+                "Czech",
+                "Danish",
+                "Dutch",
+                "English",
+                "Esperanto",
+                "Estonian",
+                "Finnish",
+                "French",
+                "Galician",
+                "Georgian",
+                "German",
+                "Greek",
+                "Gujarati",
+                "Haitian",
+                "Hebrew",
+                "Hindi",
+                "Hungarian",
+                "Chuvash",
+                "Icelandic",
+                "Ido",
+                "Igbo",
+                "Indonesian",
+                "Irish",
+                "Italian",
+                "Javanese",
+                "Kannada",
+                "Kazakh",
+                "Korean",
+                "Kurdish",
+                "Kyrgyz",
+                "Latin",
+                "Latvian",
+                "Lithuanian",
+                "Lombard",
+                "Low_Saxon",
+                "Luxembourgish",
+                "Macedonian",
+                "Malay",
+                "Malayalam",
+                "Maltese",
+                "Marathi",
+                "Neapolitan",
+                "Nepali",
+                "Newar",
+                "Norwegian_Bokmal",
+                "Norwegian_Nynorsk",
+                "Occitan",
+                "Persian",
+                "Piedmontese",
+                "Polish",
+                "Portuguese",
+                "Quechua",
+                "Romanian",
+                "Russian",
+                "Samogitian",
+                "Serbian",
+                "Serbo_Croatian",
+                "Sicilian",
+                "Simple_English",
+                "Slovak",
+                "Slovenian",
+                "Spanish",
+                "Sundanese",
+                "Swahili",
+                "Swedish",
+                "Tagalog",
+                "Tamil",
+                "Telugu",
+                "Turkish",
+                "Turkmen",
+                "Ukrainian",
+                "Urdu",
+                "Uzbek",
+                "Vietnamese",
+                "Volapuk",
+                "Walloon",
+                "Waray_Waray",
+                "Welsh",
+                "West_Frisian",
+                "Western_Panjabi",
+                "Yoruba",
+            )
+        )
 
     def test_get_real_stoplist(self):
         stopwords = get_stoplist("Slovak")
