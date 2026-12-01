@@ -55,7 +55,7 @@ dev = [
 
 [tool.uv.build-backend]
 module-root = ""
-source-include = ["CHANGELOG.rst"]
+source-include = ["CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missing --no-cov-on-fail"
