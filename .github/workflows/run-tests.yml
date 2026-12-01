@@ -5,36 +5,40 @@ on:
     branches:
       - "main"
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - run: uv run ruff check --output-format=github .
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         # https://dev.to/misobelica/python-features-by-version-3318
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
         with:
+          enable-cache: true
           python-version: ${{ matrix.python-version }}
 
-      - name: "Install dependencies (compatible)"
-        run: |
-          python -m pip install --upgrade pip
-          # pytest 4.6.X works best for older Python versions
-          pip install -U "lxml[html_clean]" "pytest==4.6.9" codecov 'coverage==4.5.4' pytest-cov
-        if: ${{ matrix.python-version == '2.7' }}
-
-      - name: "Install dependencies (up to date)"
-        run: |
-          python -m pip install --upgrade pip
-          pip install -U "lxml[html_clean]" pytest codecov coverage pytest-cov
-        if: ${{ matrix.python-version != '2.7' }}
-
-      - run: py.test tests
+      - run: uv run --locked pytest tests
         env:
           CI: 1
           PYTHONDONTWRITEBYTECODE: 1
