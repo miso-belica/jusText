@@ -53,6 +53,9 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.10" }  # pytest 9.0.3+ (tmpdir CVE fix) needs 3.10, CI tests 3.10+
+
 [tool.uv.build-backend]
 module-root = ""
 source-include = ["CHANGELOG.md"]
