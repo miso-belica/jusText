@@ -39,14 +39,13 @@ Some currently (Jan 2020) maintained alternatives:
 
 ## Installation
 
-Make sure you have [Python](http://www.python.org/) 3.8+ and [pip](https://pip.pypa.io/en/stable/)
-([Windows](http://docs.python-guide.org/en/latest/starting/install/win/),
-[Linux](http://docs.python-guide.org/en/latest/starting/install/linux/)) installed.
-Run simply:
+jusText needs Python 3.8+. Add it to your project with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-$ pip install justext
+$ uv add justext
 ```
+
+or install it with pip via `pip install justext`.
 
 ## Dependencies
 
@@ -57,10 +56,12 @@ lxml (version depends on your Python version)
 ## Usage
 
 ```bash
-$ python -m justext -s Czech -o text.txt http://www.zdrojak.cz/clanky/automaticke-zabezpeceni/
-$ python -m justext -s English -o plain_text.txt english_page.html
-$ python -m justext --help # for more info
+$ uv run python -m justext -s Czech -o text.txt http://www.zdrojak.cz/clanky/automaticke-zabezpeceni/
+$ uv run python -m justext -s English -o plain_text.txt english_page.html
+$ uv run python -m justext --help # for more info
 ```
+
+Without a project, prefix the commands with `uv run --with justext` instead of `uv run`.
 
 ## Python API
 
