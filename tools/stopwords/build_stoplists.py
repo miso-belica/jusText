@@ -21,7 +21,9 @@ USER_AGENT = "jusText-stoplist-builder (https://github.com/miso-belica/jusText)"
 def main(argv, dumps_dir=HERE / "dumps", stoplists_dir=HERE.parent.parent / "justext" / "stoplists"):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "languages", nargs="*", metavar="LANGUAGE",
+        "languages",
+        nargs="*",
+        metavar="LANGUAGE",
         help="Wikipedia language codes, e.g. sk cs (default: all with 10k+ articles)",
     )
     languages = parser.parse_args(argv).languages or read_lines(HERE / "wiki-lang_codes-10k_art_plus.csv")
@@ -60,8 +62,15 @@ def download_dump(language_code, directory, base_url=DUMPS_URL):
 
 def extract_text(dump_path):
     command = [
-        sys.executable, "-m", "wikiextractor.WikiExtractor", str(dump_path),
-        "--text", "--no-templates", "--quiet", "--output", "-",
+        sys.executable,
+        "-m",
+        "wikiextractor.WikiExtractor",
+        str(dump_path),
+        "--text",
+        "--no-templates",
+        "--quiet",
+        "--output",
+        "-",
     ]
     with subprocess.Popen(command, stdout=subprocess.PIPE, encoding="utf-8") as process:
         yield from process.stdout

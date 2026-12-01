@@ -77,12 +77,15 @@ for paragraph in paragraphs:
 
 ## Development
 
-Install [uv](https://docs.astral.sh/uv/) and run tests and the linter via
+Install [uv](https://docs.astral.sh/uv/) and run tests, the linter and the formatter via
 
 ```bash
 $ uv run pytest
 $ uv run ruff check
+$ uv run ruff format
 ```
+
+To skip formatting-only commits in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Acknowledgements
 

@@ -60,16 +60,16 @@ Advanced options:
   --max-heading-distance=INT (default %(max_heading_distance)i)
   --max-good-distance=INT (default no limit)
 """ % {
-    'progname': os.path.basename(os.path.basename(sys.argv[0])),
-    'length_low': LENGTH_LOW_DEFAULT,
-    'length_high': LENGTH_HIGH_DEFAULT,
-    'stopwords_low': STOPWORDS_LOW_DEFAULT,
-    'stopwords_high': STOPWORDS_HIGH_DEFAULT,
-    'max_link_density': MAX_LINK_DENSITY_DEFAULT,
-    'max_heading_distance': MAX_HEADING_DISTANCE_DEFAULT,
-    'default_encoding': DEFAULT_ENCODING,
-    'default_enc_errors': DEFAULT_ENC_ERRORS,
-}
+        "progname": os.path.basename(os.path.basename(sys.argv[0])),
+        "length_low": LENGTH_LOW_DEFAULT,
+        "length_high": LENGTH_HIGH_DEFAULT,
+        "stopwords_low": STOPWORDS_LOW_DEFAULT,
+        "stopwords_high": STOPWORDS_HIGH_DEFAULT,
+        "max_link_density": MAX_LINK_DENSITY_DEFAULT,
+        "max_heading_distance": MAX_HEADING_DISTANCE_DEFAULT,
+        "default_encoding": DEFAULT_ENCODING,
+        "default_enc_errors": DEFAULT_ENC_ERRORS,
+    }
 
 
 def output_default(paragraphs, fp=sys.stdout, no_boilerplate=True):
@@ -82,17 +82,17 @@ def output_default(paragraphs, fp=sys.stdout, no_boilerplate=True):
     standard paragraph, heading or boilerplate respecitvely.
     """
     for paragraph in paragraphs:
-        if paragraph.class_type == 'good':
+        if paragraph.class_type == "good":
             if paragraph.heading:
-                tag = 'h'
+                tag = "h"
             else:
-                tag = 'p'
+                tag = "p"
         elif no_boilerplate:
             continue
         else:
-            tag = 'b'
+            tag = "b"
 
-        print('<%s> %s' % (tag, escape(paragraph.text, quote=False)), file=fp)
+        print("<%s> %s" % (tag, escape(paragraph.text, quote=False)), file=fp)
 
 
 def output_detailed(paragraphs, fp=sys.stdout):
@@ -106,7 +106,7 @@ def output_detailed(paragraphs, fp=sys.stdout):
             paragraph.cf_class,
             int(paragraph.heading),
             paragraph.xpath,
-            escape(paragraph.text, quote=False)
+            escape(paragraph.text, quote=False),
         )
         print(output, file=fp)
 
@@ -122,7 +122,7 @@ def output_krdwrd(paragraphs, fp=sys.stdout):
     undecided.
     """
     for paragraph in paragraphs:
-        if paragraph.class_type in ('good', 'neargood'):
+        if paragraph.class_type in ("good", "neargood"):
             if paragraph.heading:
                 cls = 2
             else:
@@ -131,7 +131,7 @@ def output_krdwrd(paragraphs, fp=sys.stdout):
             cls = 1
 
         for text_node in paragraph.text_nodes:
-            print('%i\t%s' % (cls, text_node.strip()), file=fp)
+            print("%i\t%s" % (cls, text_node.strip()), file=fp)
 
 
 def main():
@@ -139,24 +139,40 @@ def main():
     from justext import __version__ as VERSION
 
     try:
-        opts, args = getopt.getopt(sys.argv[1:], "o:s:hV", ["encoding=",
-            "enc-force", "enc-errors=", "format=",
-            "no-headings", "help", "version", "length-low=", "length-high=",
-            "stopwords-low=", "stopwords-high=", "max-link-density=",
-            "max-heading-distance=", "max-good-distance=", "list-stoplists"])
+        opts, args = getopt.getopt(
+            sys.argv[1:],
+            "o:s:hV",
+            [
+                "encoding=",
+                "enc-force",
+                "enc-errors=",
+                "format=",
+                "no-headings",
+                "help",
+                "version",
+                "length-low=",
+                "length-high=",
+                "stopwords-low=",
+                "stopwords-high=",
+                "max-link-density=",
+                "max-heading-distance=",
+                "max-good-distance=",
+                "list-stoplists",
+            ],
+        )
     except getopt.GetoptError as e:
         print(e, file=sys.stderr)
         print(usage(), file=sys.stderr)
         sys.exit(1)
 
-    stream_writer = codecs.lookup('utf8')[-1]
+    stream_writer = codecs.lookup("utf8")[-1]
     fp_in = sys.stdin
     if PY3:
         fp_out = stream_writer(sys.stdout.buffer)
     else:
         fp_out = stream_writer(sys.stdout)
     stoplist = None
-    format = 'default'
+    format = "default"
     no_headings = False
     length_low = LENGTH_LOW_DEFAULT
     length_high = LENGTH_HIGH_DEFAULT
@@ -176,61 +192,62 @@ def main():
                 print(usage())
                 sys.exit(0)
             if o in ("-V", "--version"):
-                print("%s: jusText v%s\n\nCopyright (c) 2011 Jan Pomikalek <jan.pomikalek@gmail.com>" % (
-                    os.path.basename(sys.argv[0]), VERSION))
+                print(
+                    "%s: jusText v%s\n\nCopyright (c) 2011 Jan Pomikalek <jan.pomikalek@gmail.com>"
+                    % (os.path.basename(sys.argv[0]), VERSION)
+                )
                 sys.exit(0)
             elif o == "--list-stoplists":
                 print("\n".join(sorted(get_stoplists())))
                 sys.exit(0)
             elif o == "-o":
                 try:
-                    fp_out = codecs.open(a, 'w', 'utf8')
+                    fp_out = codecs.open(a, "w", "utf8")
                 except IOError as e:
-                    raise JustextInvalidOptions(
-                        "Can't open %s for writing: %s" % (a, e))
+                    raise JustextInvalidOptions("Can't open %s for writing: %s" % (a, e))
             elif o == "-s":
-                if a.lower() == 'none':
+                if a.lower() == "none":
                     stoplist = set()
                 else:
                     if os.path.isfile(a):
                         try:
-                            fp_stoplist = codecs.open(a, 'r', 'utf8')
+                            fp_stoplist = codecs.open(a, "r", "utf8")
                             stoplist = set([line.strip() for line in fp_stoplist])
                             fp_stoplist.close()
                         except IOError as e:
-                            raise JustextInvalidOptions(
-                                "Can't open %s for reading: %s" % (a, e))
+                            raise JustextInvalidOptions("Can't open %s for reading: %s" % (a, e))
                         except UnicodeDecodeError as e:
                             raise JustextInvalidOptions(
-                                "Unicode decoding error when reading "
-                                "the stoplist (probably not in UTF-8): %s" % e)
+                                "Unicode decoding error when reading the stoplist (probably not in UTF-8): %s" % e
+                            )
                     elif a in get_stoplists():
                         stoplist = get_stoplist(a)
                     else:
-                        if re.match(r'^\w*$', a):
+                        if re.match(r"^\w*$", a):
                             # only alphabetical chars, probably misspelled or
                             # unsupported language
                             raise JustextInvalidOptions(
-                                "Unknown stoplist: %s\nAvailable stoplists:\n%s" % (
-                                    a, '\n'.join(sorted(get_stoplists()))))
+                                "Unknown stoplist: %s\nAvailable stoplists:\n%s"
+                                % (a, "\n".join(sorted(get_stoplists())))
+                            )
                         else:
                             # probably incorrectly specified path
                             raise JustextInvalidOptions("File not found: %s" % a)
             elif o == "--encoding":
                 try:
                     default_encoding = a
-                    ''.encode(default_encoding)
+                    "".encode(default_encoding)
                 except LookupError:
                     raise JustextInvalidOptions("Uknown character encoding: %s" % a)
             elif o == "--enc-force":
                 force_default_encoding = True
             elif o == "--enc-errors":
-                if a.lower() in ['strict', 'ignore', 'replace']:
+                if a.lower() in ["strict", "ignore", "replace"]:
                     enc_errors = a.lower()
                 else:
                     raise JustextInvalidOptions("Invalid --enc-errors value: %s" % a)
             elif o == "--format":
-                if a in ['default', 'boilerplate', 'detailed', 'krdwrd']:
+                if a in ["default", "boilerplate", "detailed", "krdwrd"]:
                     format = a
                 else:
                     raise JustextInvalidOptions("Uknown output format: %s" % a)
@@ -240,44 +257,37 @@ def main():
                 try:
                     length_low = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
             elif o == "--length-high":
                 try:
                     length_high = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
             elif o == "--stopwords-low":
                 try:
                     stopwords_low = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
             elif o == "--stopwords-high":
                 try:
                     stopwords_high = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
             elif o == "--max-link-density":
                 try:
                     max_link_density = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
             elif o == "--max-heading-distance":
                 try:
                     max_heading_distance = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
             elif o == "--max-good-distance":
                 try:
                     max_good_distance = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions(
-                        "Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
 
         if force_default_encoding:
             encoding = default_encoding
@@ -295,19 +305,29 @@ def main():
                 if re.match(r"[^:/]+://", args[0]):
                     fp_in = urllib.urlopen(args[0])
                 else:
-                    fp_in = open(args[0], 'r')
+                    fp_in = open(args[0], "r")
             except (IOError, URLError) as e:
-                raise JustextInvalidOptions(
-                    "Can't open %s for reading: %s" % (args[0], e))
+                raise JustextInvalidOptions("Can't open %s for reading: %s" % (args[0], e))
 
         html_text = fp_in.read()
         if fp_in is not sys.stdin:
             fp_in.close()
 
-        paragraphs = justext(html_text, stoplist, length_low, length_high,
-            stopwords_low, stopwords_high, max_link_density, max_heading_distance,
-            no_headings, encoding, default_encoding, enc_errors,
-            max_good_distance=max_good_distance)
+        paragraphs = justext(
+            html_text,
+            stoplist,
+            length_low,
+            length_high,
+            stopwords_low,
+            stopwords_high,
+            max_link_density,
+            max_heading_distance,
+            no_headings,
+            encoding,
+            default_encoding,
+            enc_errors,
+            max_good_distance=max_good_distance,
+        )
         if format == "default":
             output_default(paragraphs, fp_out)
         elif format == "boilerplate":
