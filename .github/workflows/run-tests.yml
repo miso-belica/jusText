@@ -20,6 +20,7 @@ jobs:
           enable-cache: true
 
       - run: uv run --locked ruff check --output-format=github .
+      - run: uv run --locked ruff format --check .
 
   tests:
     runs-on: ubuntu-latest
