@@ -58,6 +58,7 @@ module-root = ""
 source-include = ["CHANGELOG.md"]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]  # tools/ have their own dependencies
 addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missing --no-cov-on-fail"
 
 [tool.ruff]
