@@ -87,6 +87,19 @@ $ uv run ruff format
 
 To skip formatting-only commits in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
+## Releasing
+
+Go to Actions → Release → Run workflow and pick `patch`, `minor` or `major`. The workflow runs the tests,
+bumps the version, moves the "Unreleased" part of the CHANGELOG under the new version, pushes the commit and tag
+to `main`, publishes to PyPI and creates a GitHub release.
+
+Publishing needs PyPI [trusted publisher](https://docs.pypi.org/trusted-publishers/) set up for
+the `publish-to-pypi.yaml` workflow.
+
+If `uv publish` fails after the push, don't re-run the workflow, it would bump the version again.
+Check out the new tag and run `uv build && uv publish` by hand instead. Outside of GitHub Actions `uv publish`
+needs a PyPI API token in `UV_PUBLISH_TOKEN`.
+
 ## Acknowledgements
 
 This software has been developed at the [Natural Language Processing Centre](http://nlp.fi.muni.cz/en/nlpc) of
