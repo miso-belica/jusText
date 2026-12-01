@@ -13,3 +13,6 @@ __pycache__
 
 # temporary files
 /tools/stopwords/dumps
+
+# build
+/dist

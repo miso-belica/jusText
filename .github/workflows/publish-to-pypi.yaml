@@ -1,30 +1,75 @@
-name: Upload Python Package
+name: Release
 
 on:
-  release:
-    types: [created]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to increase"
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
 
 jobs:
-  deploy:
+  release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # pushes the bump commit + tag to main
+      id-token: write  # PyPI trusted publishing
+
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          ref: main  # workflow_dispatch can target any branch; only main is released
+          fetch-depth: 0  # tags for `git describe` below
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install setuptools build wheel twine
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
 
-      # https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html
-      - name: Build and publish
+      - run: uv run --locked pytest
         env:
-          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+          CI: 1
+
+      - name: Bump version
+        id: version
         run: |
-          python -m build
-          twine upload dist/*
+          echo "prev_tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+          uv version --bump "${{ inputs.bump }}"
+          VERSION="$(uv version --short)"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          sed -i "s/^__version__ = .*/__version__ = \"${VERSION}\"/" justext/__init__.py
+          sed -i "s/^## Unreleased$/## Unreleased\n\n## ${VERSION} ($(date +%F))/" CHANGELOG.md
+          # also checks that __init__.py and uv.lock got the new version
+          uv run --locked pytest tests/test_version.py
+
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump version: ${{ steps.version.outputs.prev_tag }} → v${{ steps.version.outputs.version }}"
+          git tag "v${{ steps.version.outputs.version }}"
+
+      - run: uv build
+
+      # Push before publishing, so a failed push leaves nothing on PyPI. `--atomic` lands the
+      # commit and the tag together or neither of them.
+      - run: git push --atomic origin HEAD:main "v${{ steps.version.outputs.version }}"
+
+      - run: uv publish --trusted-publishing always
+
+      - name: Create GitHub release from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PREV_TAG: ${{ steps.version.outputs.prev_tag }}
+        run: |
+          awk -v heading="## ${VERSION} " '
+            index($0, heading) == 1 { flag=1; next }
+            /^## / { if (flag) exit }
+            flag { print }
+          ' CHANGELOG.md > release-notes.md
+          echo "**Full Changelog**: https://github.com/miso-belica/jusText/compare/${PREV_TAG}...v${VERSION}" >> release-notes.md
+          gh release create "v${VERSION}" --title "v${VERSION}" --notes-file release-notes.md

@@ -1,0 +1,74 @@
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "jusText"
+version = "3.0.2"
+description = "Heuristic based boilerplate removal tool"
+readme = "README.md"
+license = "BSD-2-Clause"
+license-files = ["LICENSE.rst"]
+authors = [
+    { name = "Jan Pomikálek", email = "jan.pomikalek@gmail.com" },
+]
+maintainers = [
+    { name = "Michal Belica", email = "miso.belica@gmail.com" },
+]
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    # 3.8 and 3.9 should still work but are no longer tested in CI
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Pre-processors",
+    "Topic :: Text Processing :: Filters",
+    "Topic :: Text Processing :: Markup :: HTML",
+]
+dependencies = [
+    "lxml[html_clean]>=4.4.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/miso-belica/jusText"
+Repository = "https://github.com/miso-belica/jusText"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff>=0.17.6",
+]
+
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]  # tools/ have their own dependencies
+addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missing --no-cov-on-fail"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Pinned, so a ruff release changing its default rules does not fail CI.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # re-exports
+"_compat.py" = ["F401"]  # re-exports
+"__main__.py" = ["F403", "F405"]  # `from .core import *` is intentional

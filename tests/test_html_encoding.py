@@ -10,7 +10,7 @@ from justext.core import JustextDecodeError, JustextError, decode_html, html_to_
 
 
 def assert_strings_equal(s1, s2):
-    assert type(s1) == type(s2)
+    assert type(s1) is type(s2)
     assert s1 == s2
 
 
