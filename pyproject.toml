@@ -50,6 +50,7 @@ Repository = "https://github.com/miso-belica/jusText"
 dev = [
     "pytest",
     "pytest-cov",
+    "ruff>=0.17.6",
 ]
 
 [tool.uv.build-backend]
@@ -58,3 +59,15 @@ source-include = ["CHANGELOG.rst"]
 
 [tool.pytest.ini_options]
 addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missing --no-cov-on-fail"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Pinned, so a ruff release changing its default rules does not fail CI.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # re-exports
+"_compat.py" = ["F401"]  # re-exports
+"__main__.py" = ["F403", "F405"]  # `from .core import *` is intentional

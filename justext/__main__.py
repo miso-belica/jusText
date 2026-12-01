@@ -195,7 +195,7 @@ def main():
                     if os.path.isfile(a):
                         try:
                             fp_stoplist = codecs.open(a, 'r', 'utf8')
-                            stoplist = set([l.strip() for l in fp_stoplist])
+                            stoplist = set([line.strip() for line in fp_stoplist])
                             fp_stoplist.close()
                         except IOError as e:
                             raise JustextInvalidOptions(
