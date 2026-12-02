@@ -252,7 +252,7 @@ def preprocessor(dom):
         "style": True,
         "embedded": True,
         "forms": True,
-        "kill_tags": ("head", "nav", "noscript"),
+        "kill_tags": ("head", "nav", "noscript", "svg"),
     }
     cleaner = Cleaner(**options)
     dom = cleaner.clean_html(dom)

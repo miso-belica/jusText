@@ -51,6 +51,8 @@ def test_nav_is_removed():
     "element",
     [
         "<noscript>please enable JavaScript</noscript>",
+        "<svg><text>label</text><title>title</title></svg>",
+        "<svg xmlns='http://www.w3.org/2000/svg'><text>label</text></svg>",
     ],
 )
 def test_non_content_element_is_removed(element):
