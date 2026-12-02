@@ -55,6 +55,9 @@ def test_nav_is_removed():
         "<svg xmlns='http://www.w3.org/2000/svg'><text>label</text></svg>",
         "<menu><li>item</li></menu>",
         "<dialog>cookie consent</dialog>",
+        "<canvas>fallback</canvas>",
+        "<audio>fallback</audio>",
+        "<video>fallback</video>",
     ],
 )
 def test_non_content_element_is_removed(element):
