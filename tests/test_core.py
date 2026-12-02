@@ -1,3 +1,4 @@
+import pytest
 import justext
 
 
@@ -44,6 +45,20 @@ def test_nav_is_removed():
 
     # the short heading of the table of contents used to be kept as good text
     assert "Contents" not in [p.text for p in paragraphs]
+
+
+@pytest.mark.parametrize(
+    "element",
+    [
+        "<noscript>please enable JavaScript</noscript>",
+    ],
+)
+def test_non_content_element_is_removed(element):
+    html = "<div>Actual article text.</div>" + element
+
+    paragraphs = justext.justext(html, justext.get_stoplist("English"))
+
+    assert [p.text for p in paragraphs] == ["Actual article text."]
 
 
 def test_figcaption_is_not_glued_to_the_following_text():
