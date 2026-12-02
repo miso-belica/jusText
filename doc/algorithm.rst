@@ -66,7 +66,7 @@ classified by looking at the surrounding blocks.
 Preprocessing
 -------------
 
-In the preprocessing stage, the contents of ``<head>``, ``<nav>``, ``<select>``, ``<style>`` and ``<script>`` tags are removed. The same applies to ``<footer>`` tags, except a ``<footer>`` inside ``<blockquote>``, which holds the attribution of the quote. Blocks containing a copyright symbol © are demoted by one step after the context-free classification: *good* blocks become *near-good* and *short* blocks become *bad*. Other classes are unchanged.
+In the preprocessing stage, the contents of ``<head>``, ``<nav>``, ``<menu>``, ``<dialog>``, ``<select>``, ``<style>``, ``<script>``, ``<noscript>``, ``<template>``, ``<svg>``, ``<canvas>``, ``<audio>`` and ``<video>`` tags are removed. The same applies to ``<footer>`` tags, except a ``<footer>`` inside ``<blockquote>``, which holds the attribution of the quote. Blocks containing a copyright symbol © are demoted by one step after the context-free classification: *good* blocks become *near-good* and *short* blocks become *bad*. Other classes are unchanged.
 
 
 Context-free classification
