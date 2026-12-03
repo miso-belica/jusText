@@ -1,0 +1,66 @@
+# -*- coding: utf-8 -*-
+
+import subprocess
+import sys
+
+import pytest
+
+TEXT = "Café se trouve près de la gare et le thé est très bon, vraiment. " * 10
+HTML = '<html><head><meta charset="iso-8859-1"></head><body><p>%s</p></body></html>' % TEXT
+
+
+def run_cli(*args, stdin=None, check=True):
+    return subprocess.run(
+        [sys.executable, "-m", "justext", "-s", "French", *args],
+        input=stdin,
+        capture_output=True,
+        check=check,
+    )
+
+
+def test_file_in_declared_encoding(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_bytes(HTML.encode("iso-8859-1"))
+
+    assert TEXT.strip() in run_cli(str(path)).stdout.decode("utf8")
+
+
+def test_stdin_in_declared_encoding():
+    assert TEXT.strip() in run_cli(stdin=HTML.encode("iso-8859-1")).stdout.decode("utf8")
+
+
+@pytest.mark.parametrize("enc_errors", ["strict", "ignore", "replace"])
+def test_enc_errors_applies_to_invalid_bytes(tmp_path, enc_errors):
+    path = tmp_path / "page.html"
+    path.write_bytes(b"<p>" + TEXT.encode("utf8") + b"\xff</p>")
+
+    result = run_cli("--enc-errors=" + enc_errors, str(path), check=False)
+
+    assert (result.returncode != 0) == (enc_errors == "strict")
+    assert b"Traceback" not in result.stderr
+    if enc_errors == "strict":
+        return
+    output = result.stdout.decode("utf8")
+    assert TEXT.strip() in output
+    # "replace" keeps a replacement character for the invalid byte, "ignore" drops it
+    assert ("\ufffd" in output) == (enc_errors == "replace")
+
+
+def test_encoding_option_for_a_page_without_charset_meta(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_bytes(("<html><body><p>%s</p></body></html>" % TEXT).encode("iso-8859-1"))
+
+    result = run_cli("--encoding=iso-8859-1", str(path))
+
+    assert TEXT.strip() in result.stdout.decode("utf8")
+
+
+def test_enc_force_overrides_the_declared_encoding(tmp_path):
+    # the page claims to be utf-8 but really is iso-8859-1
+    html = '<html><head><meta charset="utf-8"></head><body><p>%s</p></body></html>' % TEXT
+    path = tmp_path / "page.html"
+    path.write_bytes(html.encode("iso-8859-1"))
+
+    result = run_cli("--encoding=iso-8859-1", "--enc-force", str(path))
+
+    assert TEXT.strip() in result.stdout.decode("utf8")
