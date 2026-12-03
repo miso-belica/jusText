@@ -166,11 +166,12 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    # read the input as bytes, so the encoding is detected by justext() and not by the locale
-    fp_in = sys.stdin.buffer if PY3 else sys.stdin
     if PY3:
+        # read the input as bytes, so the encoding is detected by justext() and not by the locale
+        fp_in = sys.stdin.buffer
         fp_out = stream_writer(sys.stdout.buffer)
     else:
+        fp_in = sys.stdin
         fp_out = stream_writer(sys.stdout)
     stoplist = None
     format = "default"
@@ -301,17 +302,18 @@ def main():
             stopwords_high = 0
             stopwords_low = 0
 
-        if args:
+        document_source = args[0] if args else None
+        if document_source:
             try:
-                if re.match(r"[^:/]+://", args[0]):
-                    fp_in = urllib.urlopen(args[0])
+                if re.match(r"[^:/]+://", document_source):
+                    fp_in = urllib.urlopen(document_source)
                 else:
-                    fp_in = open(args[0], "rb")
+                    fp_in = open(document_source, "rb")
             except (IOError, URLError) as e:
-                raise JustextInvalidOptions("Can't open %s for reading: %s" % (args[0], e))
+                raise JustextInvalidOptions("Can't open %s for reading: %s" % (document_source, e))
 
         html_text = fp_in.read()
-        if args:
+        if document_source:
             fp_in.close()
 
         paragraphs = justext(
