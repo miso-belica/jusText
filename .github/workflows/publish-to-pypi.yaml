@@ -21,7 +21,7 @@ jobs:
       id-token: write  # PyPI trusted publishing
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main  # workflow_dispatch can target any branch; only main is released
           fetch-depth: 0  # tags for `git describe` below
