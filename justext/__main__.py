@@ -166,7 +166,8 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    fp_in = sys.stdin
+    # read the input as bytes, so the encoding is detected by justext() and not by the locale
+    fp_in = sys.stdin.buffer if PY3 else sys.stdin
     if PY3:
         fp_out = stream_writer(sys.stdout.buffer)
     else:
@@ -305,12 +306,12 @@ def main():
                 if re.match(r"[^:/]+://", args[0]):
                     fp_in = urllib.urlopen(args[0])
                 else:
-                    fp_in = open(args[0], "r")
+                    fp_in = open(args[0], "rb")
             except (IOError, URLError) as e:
                 raise JustextInvalidOptions("Can't open %s for reading: %s" % (args[0], e))
 
         html_text = fp_in.read()
-        if fp_in is not sys.stdin:
+        if args:
             fp_in.close()
 
         paragraphs = justext(
