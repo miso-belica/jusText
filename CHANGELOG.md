@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **BUG FIX:** Words separated only by white-space between inline elements are no longer glued together, e.g. `<b>Hello</b> <i>world</i>` gives `Hello world` instead of `Helloworld`.
+- **BUG FIX:** `<noscript>`, `<svg>`, `<menu>`, `<dialog>`, `<canvas>`, `<audio>`, `<video>` and `<template>` elements are removed before paragraph extraction.
 
 ## 4.0.0 (2026-12-01)
 - **INCOMPATIBLE CHANGE:** Requires Python 3.8 or newer. pip on older Pythons keeps installing 3.0.2.
