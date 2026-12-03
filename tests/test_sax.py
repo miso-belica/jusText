@@ -129,3 +129,11 @@ class TestSax:
             paragraphs[3], words_count=5, tags_count=2, text="after text with variable N", chars_count_in_links=4
         )
         self.assert_paragraphs_equal(paragraphs[4], words_count=7, tags_count=0, text="I am inline\nand I am happy")
+
+    def test_whitespace_text_node_between_inline_elements_separates_words(self):
+        dom = html.fromstring("<html><body><p><b>Hello</b> <i>world</i></p></body></html>")
+
+        paragraphs = ParagraphMaker.make_paragraphs(dom)
+
+        assert len(paragraphs) == 1
+        self.assert_paragraphs_equal(paragraphs[0], text="Hello world", words_count=2)

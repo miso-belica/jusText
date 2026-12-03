@@ -326,6 +326,8 @@ class ParagraphMaker(ContentHandler):
 
     def characters(self, content):
         if is_blank(content):
+            # keep as word separator, but don't reset <br> state or count it as link text
+            self.paragraph.append_text(content)
             return
 
         text = self.paragraph.append_text(content)
