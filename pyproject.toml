@@ -23,7 +23,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    # 3.8 and 3.9 should still work but are no longer tested in CI
+    # CI tests 3.8 only with the lowest dependencies and skips 3.9
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
