@@ -23,6 +23,13 @@ def test_file_in_declared_encoding(tmp_path):
     assert TEXT.strip() in run_cli(str(path)).stdout.decode("utf8")
 
 
+def test_url_in_declared_encoding(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_bytes(HTML.encode("iso-8859-1"))
+
+    assert TEXT.strip() in run_cli(path.as_uri()).stdout.decode("utf8")
+
+
 def test_stdin_in_declared_encoding():
     assert TEXT.strip() in run_cli(stdin=HTML.encode("iso-8859-1")).stdout.decode("utf8")
 
