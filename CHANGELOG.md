@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **BUG FIX:** The stoplist can be any iterable of words [#87](https://github.com/miso-belica/jusText/pull/87).
+- **INCOMPATIBLE CHANGE:** Python 2 is officially not supported anymore and the code keeping it alive is removed.
 
 ## 4.0.1 (2026-12-03)
 - **BUG FIX:** Words separated only by white-space between inline elements are no longer glued together, e.g. `<b>Hello</b> <i>world</i>` gives `Hello world` instead of `Helloworld`.

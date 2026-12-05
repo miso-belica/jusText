@@ -1,23 +1,18 @@
-# -*- coding: utf-8 -*-
-
 """
 Copyright (c) 2011 Jan Pomikalek
 
 This software is licensed as described in the file LICENSE.rst.
 """
 
-from __future__ import absolute_import
-from __future__ import division, print_function, unicode_literals
-
 import codecs
 import re
+from contextlib import suppress
 import lxml.html
 import lxml.sax
 
 from lxml.html.clean import Cleaner
 from xml.sax.handler import ContentHandler
 from .paragraph import Paragraph
-from ._compat import unicode, ignored, zip
 from .utils import is_blank
 
 
@@ -156,7 +151,7 @@ class JustextDecodeError(JustextError, UnicodeDecodeError):
 
 def html_to_dom(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=DEFAULT_ENC_ERRORS):
     """Converts HTML to DOM."""
-    if isinstance(html, unicode):
+    if isinstance(html, str):
         decoded_html = html
         # encode HTML for case it's XML with encoding declaration
         forced_encoding = encoding if encoding else default_encoding
@@ -195,7 +190,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
     Converts a `html` containing an HTML page into Unicode.
     Tries to guess character encoding from byte order mark or meta tag.
     """
-    if isinstance(html, unicode):
+    if isinstance(html, str):
         return html
 
     if encoding:
@@ -217,7 +212,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         declared_encoding = match.group(1).decode("ASCII")
         declared_encoding = _CODEC_BY_LABEL.get(declared_encoding.lower(), declared_encoding)
         # proceed unknown encoding as if it wasn't found at all
-        with ignored(LookupError):
+        with suppress(LookupError):
             codec = codecs.lookup(declared_encoding).name
             return _decode(html, codec, "justext.c1_controls" if codec in _C1_CONTROL_CODECS else errors)
 
@@ -259,8 +254,6 @@ def preprocessor(dom):
     return dom
 
 
-# super(...).__init__() breaks Python 2.7 - TypeError: super() argument 1 must be type, not classobj
-# noinspection PyMissingConstructor
 class ParagraphMaker(ContentHandler):
     """
     A class for converting a HTML page represented as a DOM object into a list
@@ -275,6 +268,7 @@ class ParagraphMaker(ContentHandler):
         return handler.paragraphs
 
     def __init__(self):
+        super().__init__()
         self.path = PathInfo()
         self.paragraphs = []
         self.paragraph = None
@@ -332,7 +326,7 @@ class ParagraphMaker(ContentHandler):
         self.br = False
 
 
-class PathInfo(object):
+class PathInfo:
     def __init__(self):
         # list of triples (tag name, order, children)
         self._elements = []
@@ -378,7 +372,7 @@ def classify_paragraphs(
 ):
     "Context-free paragraph classification."
 
-    stoplist = frozenset(w.lower() for w in stoplist)
+    stoplist = frozenset(w.strip().lower() for w in stoplist)
     for paragraph in paragraphs:
         length = len(paragraph)
         stopword_density = paragraph.stopwords_density(stoplist)

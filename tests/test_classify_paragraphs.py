@@ -1,8 +1,3 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import absolute_import
-from __future__ import division, print_function, unicode_literals
-
 import pytest
 
 from justext.core import PathInfo, classify_paragraphs
@@ -103,5 +98,12 @@ class TestClassifyParagraphs:
         paragraph = self._paragraph(text="the cat and the dog and the bird " * 8)
 
         classify_paragraphs([paragraph], stoplist)
+
+        assert paragraph.cf_class == "good"
+
+    def test_stoplist_words_are_stripped(self):
+        paragraph = self._paragraph(text="the cat and the dog and the bird " * 8)
+
+        classify_paragraphs([paragraph], ["the\n", " and \r\n"])
 
         assert paragraph.cf_class == "good"

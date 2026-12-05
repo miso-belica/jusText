@@ -1,14 +1,10 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import absolute_import
-from __future__ import division, print_function, unicode_literals
-
 import codecs
 import os
 import re
 import sys
+import urllib.request
+from html import escape
 
-from ._compat import escape, PY3, URLError, urllib
 from .core import *
 from .utils import get_stoplist, get_stoplists
 
@@ -166,13 +162,9 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    if PY3:
-        # read the input as bytes, so the encoding is detected by justext() and not by the locale
-        fp_in = sys.stdin.buffer
-        fp_out = stream_writer(sys.stdout.buffer)
-    else:
-        fp_in = sys.stdin
-        fp_out = stream_writer(sys.stdout)
+    # read the input as bytes, so the encoding is detected by justext() and not by the locale
+    fp_in = sys.stdin.buffer
+    fp_out = stream_writer(sys.stdout.buffer)
     stoplist = None
     format = "default"
     no_headings = False
@@ -204,8 +196,9 @@ def main():
                 sys.exit(0)
             elif o == "-o":
                 try:
-                    fp_out = codecs.open(a, "w", "utf8")
-                except IOError as e:
+                    # newline="" keeps "\n" on Windows too
+                    fp_out = open(a, "w", encoding="utf8", newline="")
+                except OSError as e:
                     raise JustextInvalidOptions("Can't open %s for writing: %s" % (a, e))
             elif o == "-s":
                 if a.lower() == "none":
@@ -213,10 +206,9 @@ def main():
                 else:
                     if os.path.isfile(a):
                         try:
-                            fp_stoplist = codecs.open(a, "r", "utf8")
-                            stoplist = set([line.strip() for line in fp_stoplist])
-                            fp_stoplist.close()
-                        except IOError as e:
+                            with open(a, encoding="utf8") as fp_stoplist:
+                                stoplist = fp_stoplist.readlines()
+                        except OSError as e:
                             raise JustextInvalidOptions("Can't open %s for reading: %s" % (a, e))
                         except UnicodeDecodeError as e:
                             raise JustextInvalidOptions(
@@ -306,10 +298,10 @@ def main():
         if document_source:
             try:
                 if re.match(r"[^:/]+://", document_source):
-                    fp_in = urllib.urlopen(document_source)
+                    fp_in = urllib.request.urlopen(document_source)
                 else:
                     fp_in = open(document_source, "rb")
-            except (IOError, URLError) as e:
+            except OSError as e:  # URLError is an OSError too
                 raise JustextInvalidOptions("Can't open %s for reading: %s" % (document_source, e))
 
         html_text = fp_in.read()

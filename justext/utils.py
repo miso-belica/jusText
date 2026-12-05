@@ -1,8 +1,3 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import absolute_import
-from __future__ import division, print_function, unicode_literals
-
 import re
 import os
 import sys
@@ -10,8 +5,8 @@ import pkgutil
 
 # BOM (U+FEFF) and its byte-swapped counterpart (U+FFFE) are not matched by
 # `\s` but they carry no visible content, so treat them as white-space.
-MULTIPLE_WHITESPACE_PATTERN = re.compile(r"[\s﻿￾]+", re.UNICODE)
-ONLY_WHITESPACE_PATTERN = re.compile(r"\A[\s﻿￾]*\Z", re.UNICODE)
+MULTIPLE_WHITESPACE_PATTERN = re.compile(r"[\s﻿￾]+")
+ONLY_WHITESPACE_PATTERN = re.compile(r"\A[\s﻿￾]*\Z")
 
 
 def normalize_whitespace(text):
@@ -56,7 +51,7 @@ def get_stoplist(language):
     file_path = os.path.join("stoplists", "%s.txt" % language)
     try:
         stopwords = pkgutil.get_data("justext", file_path)
-    except IOError:
+    except OSError:
         raise ValueError(
             "Stoplist for language '%s' is missing. "
             "Please use function 'get_stoplists' for complete list of stoplists "
