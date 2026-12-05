@@ -89,6 +89,9 @@ try:
     # process the URL, prepare for output
     processed_page = []
     if url:
+        # urlopen() reads file:// and other schemes too, never expose the local files
+        if urllib.parse.urlsplit(url).scheme not in ('http', 'https'):
+            raise FormInputError("Only http:// and https:// URLs are supported")
         try:
             html_text = urllib.request.urlopen(url).read()
         except (ValueError, urllib.error.URLError) as e:

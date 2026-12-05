@@ -51,3 +51,10 @@ def test_marks_the_paragraphs_of_the_page(page_url):
     assert '<div id="error">' not in page
     assert '<p class="good"' in page
     assert '<span class="stopword">main</span> content' in page
+
+
+def test_refuses_to_read_local_files():
+    page = run_demo(urlencode({"url": SCRIPT.as_uri(), "language": "English"}))
+
+    assert '<div id="error">' in page
+    assert "STOPLISTS" not in page
