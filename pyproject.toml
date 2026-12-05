@@ -23,7 +23,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    # 3.8 and 3.9 should still work but are no longer tested in CI
+    # CI tests 3.8 only with the lowest dependencies and skips 3.9
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
@@ -54,7 +54,7 @@ dev = [
 ]
 
 [tool.uv.dependency-groups]
-dev = { requires-python = ">=3.10" }  # pytest 9.0.3+ (tmpdir CVE fix) needs 3.10, CI tests 3.10+
+dev = { requires-python = ">=3.10" }  # pytest 9.0.3+ (tmpdir CVE fix) needs 3.10, CI installs pytest alone for 3.8
 
 [tool.uv.build-backend]
 module-root = ""
