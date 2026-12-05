@@ -14,11 +14,6 @@ import re
 import lxml.html
 import lxml.sax
 
-try:
-    from functools import lru_cache
-except ImportError:
-    from backports.functools_lru_cache import lru_cache
-
 from lxml.html.clean import Cleaner
 from xml.sax.handler import ContentHandler
 from .paragraph import Paragraph
@@ -371,13 +366,6 @@ class PathInfo(object):
         return self
 
 
-@lru_cache(maxsize=128)  # 100 stoplists
-def define_stoplist(stoplist):
-    "Lower-case all words in stoplist and create frozen set."
-    stoplist = frozenset(w.lower() for w in stoplist)
-    return stoplist
-
-
 def classify_paragraphs(
     paragraphs,
     stoplist,
@@ -390,7 +378,7 @@ def classify_paragraphs(
 ):
     "Context-free paragraph classification."
 
-    stoplist = define_stoplist(stoplist)
+    stoplist = frozenset(w.lower() for w in stoplist)
     for paragraph in paragraphs:
         length = len(paragraph)
         stopword_density = paragraph.stopwords_density(stoplist)

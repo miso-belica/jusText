@@ -3,6 +3,8 @@
 from __future__ import absolute_import
 from __future__ import division, print_function, unicode_literals
 
+import pytest
+
 from justext.core import PathInfo, classify_paragraphs
 from justext.paragraph import Paragraph
 
@@ -95,3 +97,11 @@ class TestClassifyParagraphs:
         assert paragraphs[0].cf_class == "good"
         assert paragraphs[1].cf_class == "neargood"
         assert paragraphs[2].cf_class == "bad"
+
+    @pytest.mark.parametrize("stoplist", [{"the", "and"}, ["the", "and"], frozenset({"the", "and"})])
+    def test_stoplist_accepts_any_iterable(self, stoplist):
+        paragraph = self._paragraph(text="the cat and the dog and the bird " * 8)
+
+        classify_paragraphs([paragraph], stoplist)
+
+        assert paragraph.cf_class == "good"
