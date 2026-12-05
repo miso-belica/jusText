@@ -51,7 +51,7 @@ def get_stoplist(language):
     file_path = os.path.join("stoplists", "%s.txt" % language)
     try:
         stopwords = pkgutil.get_data("justext", file_path)
-    except IOError:
+    except OSError:
         raise ValueError(
             "Stoplist for language '%s' is missing. "
             "Please use function 'get_stoplists' for complete list of stoplists "

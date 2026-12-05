@@ -372,7 +372,7 @@ def classify_paragraphs(
 ):
     "Context-free paragraph classification."
 
-    stoplist = frozenset(w.lower() for w in stoplist)
+    stoplist = frozenset(w.strip().lower() for w in stoplist)
     for paragraph in paragraphs:
         length = len(paragraph)
         stopword_density = paragraph.stopwords_density(stoplist)
