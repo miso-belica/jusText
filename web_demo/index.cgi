@@ -1,40 +1,36 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
-import cgitb
-cgitb.enable()
-
-import cgi
-import codecs
 import os
 import sys
-import urllib2
+import urllib.error
+import urllib.parse
+import urllib.request
 
 import justext
 import justext.core
 
-from distutils.sysconfig import get_python_lib
-STOPLISTS_DIR = os.path.join(get_python_lib(), 'justext', 'stoplists')
-STOPLISTS = {'-Any_language-': None}
-for filename in os.listdir(STOPLISTS_DIR):
-    if not filename.endswith('.txt'):
-        continue
-    filepath = os.path.join(STOPLISTS_DIR, filename)
-    language = filename.rsplit('.')[0]
-    STOPLISTS[language] = filepath
+ANY_LANGUAGE = '-Any_language-'
+STOPLISTS = [ANY_LANGUAGE] + sorted(justext.get_stoplists())
 
 # get form values
-form = cgi.FieldStorage()
-url = form.getfirst('url', '').strip()
-language = form.getfirst('language', None)
-no_headings = form.getfirst('no_headings', justext.core.NO_HEADINGS_DEFAULT)
-length_low_str = form.getfirst('length_low', str(justext.core.LENGTH_LOW_DEFAULT))
-length_high_str = form.getfirst('length_high', str(justext.core.LENGTH_HIGH_DEFAULT))
-stopwords_low_str = form.getfirst('stopwords_low', str(justext.core.STOPWORDS_LOW_DEFAULT))
-stopwords_high_str = form.getfirst('stopwords_high', str(justext.core.STOPWORDS_HIGH_DEFAULT))
-max_link_density_str = form.getfirst('max_link_density', str(justext.core.MAX_LINK_DENSITY_DEFAULT))
+form = urllib.parse.parse_qs(os.environ.get('QUERY_STRING', ''))
+
+
+def getfirst(name, default=None):
+    return form.get(name, [default])[0]
+
+
+url = getfirst('url', '').strip()
+language = getfirst('language')
+no_headings = getfirst('no_headings', justext.core.NO_HEADINGS_DEFAULT)
+length_low_str = getfirst('length_low', str(justext.core.LENGTH_LOW_DEFAULT))
+length_high_str = getfirst('length_high', str(justext.core.LENGTH_HIGH_DEFAULT))
+stopwords_low_str = getfirst('stopwords_low', str(justext.core.STOPWORDS_LOW_DEFAULT))
+stopwords_high_str = getfirst('stopwords_high', str(justext.core.STOPWORDS_HIGH_DEFAULT))
+max_link_density_str = getfirst('max_link_density', str(justext.core.MAX_LINK_DENSITY_DEFAULT))
 # empty means no limit
-max_good_distance_str = form.getfirst('max_good_distance', '')
-max_heading_distance_str = form.getfirst('max_heading_distance', str(justext.core.MAX_HEADING_DISTANCE_DEFAULT))
+max_good_distance_str = getfirst('max_good_distance', '')
+max_heading_distance_str = getfirst('max_heading_distance', str(justext.core.MAX_HEADING_DISTANCE_DEFAULT))
 
 class FormInputError(Exception):
     pass
@@ -72,7 +68,7 @@ try:
         input_errors.append("Max heading distance: integer value required")
 
     sl_options = []
-    for stoplist in sorted(STOPLISTS.keys()):
+    for stoplist in STOPLISTS:
         if stoplist == language:
             selected = 'selected="selected"'
         else:
@@ -93,17 +89,16 @@ try:
     processed_page = []
     if url:
         try:
-            html_text = urllib2.urlopen(url).read()
-        except (ValueError, urllib2.URLError, urllib2.HTTPError), e:
+            html_text = urllib.request.urlopen(url).read()
+        except (ValueError, urllib.error.URLError) as e:
             raise FormInputError("Unable to retrieve the URL: %s" % str(e))
 
-        if not STOPLISTS.get(language):
-            stoplist = set()
-            stopwords_low=0
-            stopwords_high=0
+        if language in STOPLISTS and language != ANY_LANGUAGE:
+            stoplist = justext.get_stoplist(language)
         else:
-            stoplist = set([line.strip() for line in 
-                codecs.open(STOPLISTS[language], 'r', 'utf-8')])
+            stoplist = set()
+            stopwords_low = 0
+            stopwords_high = 0
         paragraphs = justext.justext(html_text, stoplist,
                 length_low=length_low, length_high=length_high,
                 stopwords_low=stopwords_low, stopwords_high=stopwords_high,
@@ -144,16 +139,16 @@ try:
             processed_page.append('</div>')
             processed_page.append('<p class="%s" onmouseover="show_paragraph_details(this, \'pd%i\');" onmouseout="hide_paragraph_details(this, \'pd%i\');">%s</p>' % (
                     class_, i, i, text))
-except FormInputError, e:
+except FormInputError as e:
     error = '<div id="error">%s</div>' % str(e)
 else:
     error = ''
 
 
 # header + input form
-print "Content-type: text/html"
-print
-print """<html>
+print("Content-type: text/html")
+print()
+print("""<html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" type="text/css" href="style.css" />
@@ -238,11 +233,11 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
         'max_link_density_str': max_link_density_str,
         'max_good_distance_str': max_good_distance_str,
         'max_heading_distance_str': max_heading_distance_str,
-}
+})
 
 # output or processing
 if url and not error:
-    print """
+    print("""
 <p>
   <a href="javascript:hide_boilerplate();" id="hide_boilerplate_link">Hide boilerplate</a>
   <a href="javascript:show_boilerplate();" id="show_boilerplate_link" style="display: none">Show boilerplate</a>
@@ -250,13 +245,13 @@ if url and not error:
 <div id="output_wrapper">
 %s
 </div>
-""" % "\n".join(processed_page)
+""" % "\n".join(processed_page))
 
 # footer
-print """<div id="footer">
+print("""<div id="footer">
 <hr/>
 (c) Jan Pomikalek &lt;<a href="mailto:xpomikal@fi.muni.cz">xpomikal@fi.muni.cz</a>&gt;,
 <a href="http://nlp.fi.muni.cz/en">NLPlab</a>, FI MU
 </div>
 </body>
-</html>"""
+</html>""")
