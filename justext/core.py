@@ -379,9 +379,7 @@ def classify_paragraphs(
         link_density = paragraph.links_density()
         paragraph.heading = bool(not no_headings and paragraph.is_heading)
 
-        if link_density > max_link_density:
-            paragraph.cf_class = "bad"
-        elif "select" in paragraph.dom_path:
+        if link_density > max_link_density or "select" in paragraph.dom_path:
             paragraph.cf_class = "bad"
         elif length < length_low:
             if paragraph.chars_count_in_links > 0:

@@ -151,8 +151,6 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    # read the input as bytes, so the encoding is detected by justext() and not by the locale
-    fp_in = sys.stdin.buffer
     fp_out = stream_writer(sys.stdout.buffer)
     stoplist = None
     format = "default"
@@ -185,7 +183,7 @@ def main():
             elif o == "-o":
                 try:
                     # newline="" keeps "\n" on Windows too
-                    fp_out = open(a, "w", encoding="utf8", newline="")
+                    fp_out = open(a, "w", encoding="utf8", newline="")  # noqa: SIM115 - written until exit
                 except OSError as e:
                     raise JustextInvalidOptions(f"Can't open {a} for writing: {e}")
             elif o == "-s":
@@ -284,15 +282,16 @@ def main():
         if document_source:
             try:
                 if re.match(r"[^:/]+://", document_source):
-                    fp_in = urllib.request.urlopen(document_source)
+                    with urllib.request.urlopen(document_source) as fp_in:
+                        html_text = fp_in.read()
                 else:
-                    fp_in = open(document_source, "rb")
+                    with open(document_source, "rb") as fp_in:
+                        html_text = fp_in.read()
             except OSError as e:  # URLError is an OSError too
                 raise JustextInvalidOptions(f"Can't open {document_source} for reading: {e}")
-
-        html_text = fp_in.read()
-        if document_source:
-            fp_in.close()
+        else:
+            # read the input as bytes, so the encoding is detected by justext() and not by the locale
+            html_text = sys.stdin.buffer.read()
 
         paragraphs = justext(
             html_text,

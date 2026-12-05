@@ -68,8 +68,9 @@ addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missin
 line-length = 120
 
 [tool.ruff.lint]
-# Pinned, so a ruff release changing its default rules does not fail CI.
-select = ["E4", "E7", "E9", "F", "I", "UP"]
+# On top of ruff's defaults: the whole pycodestyle errors, Pyflakes, isort and pyupgrade sets (the defaults have only
+# part of them).
+extend-select = ["E4", "E7", "E9", "F", "I", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]  # re-exports
