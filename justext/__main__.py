@@ -282,7 +282,8 @@ def main():
         if document_source:
             try:
                 if re.match(r"[^:/]+://", document_source):
-                    with urllib.request.urlopen(document_source) as fp_in:
+                    # the user picks the URL, so file:// and other schemes are fine
+                    with urllib.request.urlopen(document_source) as fp_in:  # noqa: S310
                         html_text = fp_in.read()
                 else:
                     with open(document_source, "rb") as fp_in:
