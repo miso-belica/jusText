@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 5.0.0 (2026-12-05)
 - **BUG FIX:** The command line tool reads its input as bytes and decodes similar to browsers [#84](https://github.com/miso-belica/jusText/pull/84).
 - **BUG FIX:** The stoplist can be any iterable of words [#87](https://github.com/miso-belica/jusText/pull/87).
 - **INCOMPATIBLE CHANGE:** Python 2 is officially not supported anymore and the code keeping it alive is removed.
