@@ -10,19 +10,20 @@ from .utils import get_stoplist, get_stoplists
 
 
 def usage():
-    return """Usage: %(progname)s -s STOPLIST [OPTIONS] [HTML_FILE]
+    progname = os.path.basename(sys.argv[0])
+    return f"""Usage: {progname} -s STOPLIST [OPTIONS] [HTML_FILE]
 Convert HTML to plain text and remove boilerplate.
 
   -o OUTPUT_FILE   if not specified, output is written to stdout
   --encoding=...   default character encoding to be used if not specified
-                   in the HTML meta tags (default: %(default_encoding)s)
+                   in the HTML meta tags (default: {DEFAULT_ENCODING})
   --enc-force      force specified encoding, ignore HTML meta tags
   --enc-errors=... errors handling for character encoding conversion:
                      strict: fail on error
                      ignore: ignore characters which can't be converted
                      replace: replace characters which can't be converted
                               with U+FFFD unicode replacement characters
-                   (default: %(default_enc_errors)s)
+                   (default: {DEFAULT_ENC_ERRORS})
   --format=...     output format; possible values:
                      default: one paragraph per line, each preceded with
                               <p> or <h> (headings)
@@ -42,30 +43,20 @@ If no HTML_FILE specified, input is read from stdin.
 
 STOPLIST must be one of the following:
   - one of the inbuilt stoplists; see:
-      %(progname)s --list-stoplists
+      {progname} --list-stoplists
   - path to a file with the most frequent words for given language,
     one per line, in UTF-8 encoding
   - None - this activates a language-independent mode
 
 Advanced options:
-  --length-low=INT (default %(length_low)i)
-  --length-high=INT (default %(length_high)i)
-  --stopwords-low=FLOAT (default %(stopwords_low)f)
-  --stopwords-high=FLOAT (default %(stopwords_high)f)
-  --max-link-density=FLOAT (default %(max_link_density)f)
-  --max-heading-distance=INT (default %(max_heading_distance)i)
+  --length-low=INT (default {LENGTH_LOW_DEFAULT:d})
+  --length-high=INT (default {LENGTH_HIGH_DEFAULT:d})
+  --stopwords-low=FLOAT (default {STOPWORDS_LOW_DEFAULT:f})
+  --stopwords-high=FLOAT (default {STOPWORDS_HIGH_DEFAULT:f})
+  --max-link-density=FLOAT (default {MAX_LINK_DENSITY_DEFAULT:f})
+  --max-heading-distance=INT (default {MAX_HEADING_DISTANCE_DEFAULT:d})
   --max-good-distance=INT (default no limit)
-""" % {
-        "progname": os.path.basename(os.path.basename(sys.argv[0])),
-        "length_low": LENGTH_LOW_DEFAULT,
-        "length_high": LENGTH_HIGH_DEFAULT,
-        "stopwords_low": STOPWORDS_LOW_DEFAULT,
-        "stopwords_high": STOPWORDS_HIGH_DEFAULT,
-        "max_link_density": MAX_LINK_DENSITY_DEFAULT,
-        "max_heading_distance": MAX_HEADING_DISTANCE_DEFAULT,
-        "default_encoding": DEFAULT_ENCODING,
-        "default_enc_errors": DEFAULT_ENC_ERRORS,
-    }
+"""
 
 
 def output_default(paragraphs, fp=sys.stdout, no_boilerplate=True):
@@ -88,7 +79,7 @@ def output_default(paragraphs, fp=sys.stdout, no_boilerplate=True):
         else:
             tag = "b"
 
-        print("<%s> %s" % (tag, escape(paragraph.text, quote=False)), file=fp)
+        print(f"<{tag}> {escape(paragraph.text, quote=False)}", file=fp)
 
 
 def output_detailed(paragraphs, fp=sys.stdout):
@@ -97,14 +88,11 @@ def output_detailed(paragraphs, fp=sys.stdout):
     attributes are added: class, cfclass and heading.
     """
     for paragraph in paragraphs:
-        output = '<p class="%s" cfclass="%s" heading="%i" xpath="%s"> %s' % (
-            paragraph.class_type,
-            paragraph.cf_class,
-            int(paragraph.heading),
-            paragraph.xpath,
-            escape(paragraph.text, quote=False),
+        print(
+            f'<p class="{paragraph.class_type}" cfclass="{paragraph.cf_class}" heading="{int(paragraph.heading)}"'
+            f' xpath="{paragraph.xpath}"> {escape(paragraph.text, quote=False)}',
+            file=fp,
         )
-        print(output, file=fp)
 
 
 def output_krdwrd(paragraphs, fp=sys.stdout):
@@ -127,11 +115,12 @@ def output_krdwrd(paragraphs, fp=sys.stdout):
             cls = 1
 
         for text_node in paragraph.text_nodes:
-            print("%i\t%s" % (cls, text_node.strip()), file=fp)
+            print(f"{cls}\t{text_node.strip()}", file=fp)
 
 
 def main():
     import getopt
+
     from justext import __version__ as VERSION
 
     try:
@@ -162,8 +151,6 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    # read the input as bytes, so the encoding is detected by justext() and not by the locale
-    fp_in = sys.stdin.buffer
     fp_out = stream_writer(sys.stdout.buffer)
     stoplist = None
     format = "default"
@@ -187,8 +174,7 @@ def main():
                 sys.exit(0)
             if o in ("-V", "--version"):
                 print(
-                    "%s: jusText v%s\n\nCopyright (c) 2011 Jan Pomikalek <jan.pomikalek@gmail.com>"
-                    % (os.path.basename(sys.argv[0]), VERSION)
+                    f"{os.path.basename(sys.argv[0])}: jusText v{VERSION}\n\nCopyright (c) 2011 Jan Pomikalek <jan.pomikalek@gmail.com>"
                 )
                 sys.exit(0)
             elif o == "--list-stoplists":
@@ -197,9 +183,9 @@ def main():
             elif o == "-o":
                 try:
                     # newline="" keeps "\n" on Windows too
-                    fp_out = open(a, "w", encoding="utf8", newline="")
+                    fp_out = open(a, "w", encoding="utf8", newline="")  # noqa: SIM115 - written until exit
                 except OSError as e:
-                    raise JustextInvalidOptions("Can't open %s for writing: %s" % (a, e))
+                    raise JustextInvalidOptions(f"Can't open {a} for writing: {e}")
             elif o == "-s":
                 if a.lower() == "none":
                     stoplist = set()
@@ -209,10 +195,10 @@ def main():
                             with open(a, encoding="utf8") as fp_stoplist:
                                 stoplist = fp_stoplist.readlines()
                         except OSError as e:
-                            raise JustextInvalidOptions("Can't open %s for reading: %s" % (a, e))
+                            raise JustextInvalidOptions(f"Can't open {a} for reading: {e}")
                         except UnicodeDecodeError as e:
                             raise JustextInvalidOptions(
-                                "Unicode decoding error when reading the stoplist (probably not in UTF-8): %s" % e
+                                f"Unicode decoding error when reading the stoplist (probably not in UTF-8): {e}"
                             )
                     elif a in get_stoplists():
                         stoplist = get_stoplist(a)
@@ -220,68 +206,66 @@ def main():
                         if re.match(r"^\w*$", a):
                             # only alphabetical chars, probably misspelled or
                             # unsupported language
-                            raise JustextInvalidOptions(
-                                "Unknown stoplist: %s\nAvailable stoplists:\n%s"
-                                % (a, "\n".join(sorted(get_stoplists())))
-                            )
+                            available = "\n".join(sorted(get_stoplists()))
+                            raise JustextInvalidOptions(f"Unknown stoplist: {a}\nAvailable stoplists:\n{available}")
                         else:
                             # probably incorrectly specified path
-                            raise JustextInvalidOptions("File not found: %s" % a)
+                            raise JustextInvalidOptions(f"File not found: {a}")
             elif o == "--encoding":
                 try:
                     default_encoding = a
                     "".encode(default_encoding)
                 except LookupError:
-                    raise JustextInvalidOptions("Uknown character encoding: %s" % a)
+                    raise JustextInvalidOptions(f"Uknown character encoding: {a}")
             elif o == "--enc-force":
                 force_default_encoding = True
             elif o == "--enc-errors":
                 if a.lower() in ["strict", "ignore", "replace"]:
                     enc_errors = a.lower()
                 else:
-                    raise JustextInvalidOptions("Invalid --enc-errors value: %s" % a)
+                    raise JustextInvalidOptions(f"Invalid --enc-errors value: {a}")
             elif o == "--format":
                 if a in ["default", "boilerplate", "detailed", "krdwrd"]:
                     format = a
                 else:
-                    raise JustextInvalidOptions("Uknown output format: %s" % a)
+                    raise JustextInvalidOptions(f"Uknown output format: {a}")
             elif o == "--no-headings":
                 no_headings = True
             elif o == "--length-low":
                 try:
                     length_low = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Integer expected.")
             elif o == "--length-high":
                 try:
                     length_high = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Integer expected.")
             elif o == "--stopwords-low":
                 try:
                     stopwords_low = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Float expected.")
             elif o == "--stopwords-high":
                 try:
                     stopwords_high = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Float expected.")
             elif o == "--max-link-density":
                 try:
                     max_link_density = float(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Float expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Float expected.")
             elif o == "--max-heading-distance":
                 try:
                     max_heading_distance = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Integer expected.")
             elif o == "--max-good-distance":
                 try:
                     max_good_distance = int(a)
                 except ValueError:
-                    raise JustextInvalidOptions("Invalid value for %s: '%s'. Integer expected." % (o, a))
+                    raise JustextInvalidOptions(f"Invalid value for {o}: '{a}'. Integer expected.")
 
         if force_default_encoding:
             encoding = default_encoding
@@ -298,15 +282,17 @@ def main():
         if document_source:
             try:
                 if re.match(r"[^:/]+://", document_source):
-                    fp_in = urllib.request.urlopen(document_source)
+                    # the user picks the URL, so file:// and other schemes are fine
+                    with urllib.request.urlopen(document_source) as fp_in:  # noqa: S310
+                        html_text = fp_in.read()
                 else:
-                    fp_in = open(document_source, "rb")
+                    with open(document_source, "rb") as fp_in:
+                        html_text = fp_in.read()
             except OSError as e:  # URLError is an OSError too
-                raise JustextInvalidOptions("Can't open %s for reading: %s" % (document_source, e))
-
-        html_text = fp_in.read()
-        if document_source:
-            fp_in.close()
+                raise JustextInvalidOptions(f"Can't open {document_source} for reading: {e}")
+        else:
+            # read the input as bytes, so the encoding is detected by justext() and not by the locale
+            html_text = sys.stdin.buffer.read()
 
         paragraphs = justext(
             html_text,
@@ -333,10 +319,10 @@ def main():
             output_krdwrd(paragraphs, fp_out)
         else:
             # this should not happen; format checked when parsing options
-            raise AssertionError("Unknown format: %s" % format)
+            raise AssertionError(f"Unknown format: {format}")
 
     except JustextError as e:
-        print("%s: %s" % (os.path.basename(sys.argv[0]), e), file=sys.stderr)
+        print(f"{os.path.basename(sys.argv[0])}: {e}", file=sys.stderr)
         sys.exit(1)
 
 

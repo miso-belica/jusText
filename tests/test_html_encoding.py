@@ -1,4 +1,5 @@
 import codecs
+
 import pytest
 
 from justext.core import JustextDecodeError, JustextError, decode_html, html_to_dom
@@ -250,7 +251,7 @@ def test_strict_mode_raises_decode_error(html, codec, kwargs):
     ],
 )
 def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, text):
-    html = '<meta charset="%s"><p>%s</p>' % (label, text)
+    html = f'<meta charset="{label}"><p>{text}</p>'
     decoded_html = decode_html(html.encode(browser_encoding))
 
     assert_strings_equal(html, decoded_html)
@@ -267,7 +268,7 @@ def test_meta_charset_label_is_decoded_like_browsers(label, browser_encoding, te
     ],
 )
 def test_bytes_undefined_in_windows_codecs_are_decoded_like_browsers(label, c1_controls):
-    html = '<meta charset="%s"><p>%s</p>' % (label, c1_controls)
+    html = f'<meta charset="{label}"><p>{c1_controls}</p>'
     # latin-1 encodes each C1 control to the byte of the same value
     decoded_html = decode_html(html.encode("latin-1"), errors="strict")
 

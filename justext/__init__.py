@@ -6,9 +6,8 @@ This software is licensed as described in the file LICENSE.rst.
 
 from importlib.metadata import PackageNotFoundError, version
 
-from .utils import get_stoplists, get_stoplist
 from .core import justext
-
+from .utils import get_stoplist, get_stoplists
 
 try:
     __version__ = version("jusText")

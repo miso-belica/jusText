@@ -1,7 +1,7 @@
-import re
 import os
-import sys
 import pkgutil
+import re
+import sys
 
 # BOM (U+FEFF) and its byte-swapped counterpart (U+FFFE) are not matched by
 # `\s` but they carry no visible content, so treat them as white-space.
@@ -48,14 +48,14 @@ def get_stoplists():
 
 def get_stoplist(language):
     """Returns an built-in stop-list for the language as a set of words."""
-    file_path = os.path.join("stoplists", "%s.txt" % language)
+    file_path = os.path.join("stoplists", f"{language}.txt")
     try:
         stopwords = pkgutil.get_data("justext", file_path)
     except OSError:
         raise ValueError(
-            "Stoplist for language '%s' is missing. "
+            f"Stoplist for language '{language}' is missing. "
             "Please use function 'get_stoplists' for complete list of stoplists "
-            "and feel free to contribute by your own stoplist." % language
+            "and feel free to contribute by your own stoplist."
         )
 
     return frozenset(w.decode("utf8").lower() for w in stopwords.splitlines())

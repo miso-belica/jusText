@@ -1,0 +1,18 @@
+# Install once with `uvx pre-commit install`.
+# Local hooks run ruff through uv, so they use the version locked in uv.lock, the same as CI.
+repos:
+  - repo: local
+    hooks:
+      # before the formatter, its fixes may need reformatting
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check --fix --force-exclude
+        language: system
+        files: \.pyi?$|^web_demo/index\.cgi$
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format --force-exclude
+        language: system
+        files: \.pyi?$|^web_demo/index\.cgi$
+        require_serial: true

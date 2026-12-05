@@ -19,8 +19,9 @@ jobs:
         with:
           enable-cache: true
 
-      - run: uv run --locked ruff check --output-format=github .
-      - run: uv run --locked ruff format --check .
+      # only the dev tools, linting needs neither jusText nor lxml installed
+      - run: uv run --locked --only-group dev ruff check --output-format=github .
+      - run: uv run --locked --only-group dev ruff format --diff .
 
   tests:
     runs-on: ubuntu-latest

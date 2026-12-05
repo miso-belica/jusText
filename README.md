@@ -86,6 +86,8 @@ $ uv run ruff check
 $ uv run ruff format
 ```
 
+To run the linter and the formatter on every commit, run `uvx pre-commit install` once.
+
 To skip formatting-only commits in `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ## Releasing

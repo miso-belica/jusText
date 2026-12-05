@@ -1,4 +1,5 @@
 from lxml import html
+
 from justext.core import ParagraphMaker
 
 
@@ -6,7 +7,7 @@ class TestSax:
     def assert_paragraphs_equal(self, paragraph, **kwargs):
         for name, value in kwargs.items():
             returned_value = getattr(paragraph, name)
-            msg = "%s: %r != %r" % (name, value, returned_value)
+            msg = f"{name}: {value!r} != {returned_value!r}"
             assert value == returned_value, msg
 
     def test_no_paragraphs(self):

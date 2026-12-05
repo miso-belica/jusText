@@ -1,4 +1,5 @@
 import pytest
+
 import justext
 
 
@@ -91,8 +92,8 @@ def test_max_good_distance_limits_the_neighbour_lookup():
 
 
 def test_list_between_good_paragraphs_is_kept_by_default():
-    items = ["Item number %d of the list" % n for n in range(1, 51)]
-    html = ARTICLE_PARAGRAPH + "<ul>" + "".join("<li>%s</li>" % i for i in items) + "</ul>" + ARTICLE_PARAGRAPH
+    items = [f"Item number {n} of the list" for n in range(1, 51)]
+    html = ARTICLE_PARAGRAPH + "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>" + ARTICLE_PARAGRAPH
 
     paragraphs = justext.justext(html, justext.get_stoplist("English"))
 

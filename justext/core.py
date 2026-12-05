@@ -7,14 +7,14 @@ This software is licensed as described in the file LICENSE.rst.
 import codecs
 import re
 from contextlib import suppress
+from xml.sax.handler import ContentHandler
+
 import lxml.html
 import lxml.sax
-
 from lxml.html.clean import Cleaner
-from xml.sax.handler import ContentHandler
+
 from .paragraph import Paragraph
 from .utils import is_blank
-
 
 MAX_LINK_DENSITY_DEFAULT = 0.2
 LENGTH_LOW_DEFAULT = 70
@@ -337,7 +337,7 @@ class PathInfo:
 
     @property
     def xpath(self):
-        return "/" + "/".join("%s[%d]" % e[:2] for e in self._elements)
+        return "/" + "/".join(f"{tag}[{index}]" for tag, index, _ in self._elements)
 
     def append(self, tag_name):
         children = self._get_children()
@@ -379,9 +379,7 @@ def classify_paragraphs(
         link_density = paragraph.links_density()
         paragraph.heading = bool(not no_headings and paragraph.is_heading)
 
-        if link_density > max_link_density:
-            paragraph.cf_class = "bad"
-        elif "select" in paragraph.dom_path:
+        if link_density > max_link_density or "select" in paragraph.dom_path:
             paragraph.cf_class = "bad"
         elif length < length_low:
             if paragraph.chars_count_in_links > 0:

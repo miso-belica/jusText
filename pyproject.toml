@@ -66,11 +66,21 @@ addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missin
 
 [tool.ruff]
 line-length = 120
+extend-include = ["web_demo/index.cgi"]  # a Python script without the .py suffix
 
 [tool.ruff.lint]
-# Pinned, so a ruff release changing its default rules does not fail CI.
-select = ["E4", "E7", "E9", "F"]
+# On top of ruff's defaults: the whole pycodestyle errors, Pyflakes, isort and pyupgrade sets (the defaults have only
+# part of them), security and exception/logging robustness, and the correctness rules not in the defaults.
+extend-select = [
+    "E4", "E7", "E9", "F", "I", "UP",
+    "S", "BLE", "TRY", "DTZ", "LOG", "G",
+    "PT024", "TID255", "PLE0241", "RUF060",
+]
+ignore = ["TRY003"]  # long messages in `raise X(...)` are fine
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]  # re-exports
 "__main__.py" = ["F403", "F405"]  # `from .core import *` is intentional
+"**/test_*.py" = ["S101", "S603"]  # pytest asserts; subprocess runs our own CLI
+"tools/stopwords/build_stoplists.py" = ["S310", "S603"]  # fixed Wikimedia URL and our own command
+"web_demo/index.cgi" = ["TRY301"]  # form errors are raised to the script's top-level `try`, which shows them

@@ -1,6 +1,6 @@
 import pytest
 
-from justext.utils import is_blank, normalize_whitespace, get_stoplists, get_stoplist
+from justext.utils import get_stoplist, get_stoplists, is_blank, normalize_whitespace
 
 
 class TestStringUtils:
