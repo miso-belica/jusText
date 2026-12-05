@@ -2,8 +2,10 @@ import codecs
 import os
 import re
 import sys
+import urllib.request
+from html import escape
+from urllib.error import URLError
 
-from ._compat import escape, PY3, URLError, urllib
 from .core import *
 from .utils import get_stoplist, get_stoplists
 
@@ -161,13 +163,9 @@ def main():
         sys.exit(1)
 
     stream_writer = codecs.lookup("utf8")[-1]
-    if PY3:
-        # read the input as bytes, so the encoding is detected by justext() and not by the locale
-        fp_in = sys.stdin.buffer
-        fp_out = stream_writer(sys.stdout.buffer)
-    else:
-        fp_in = sys.stdin
-        fp_out = stream_writer(sys.stdout)
+    # read the input as bytes, so the encoding is detected by justext() and not by the locale
+    fp_in = sys.stdin.buffer
+    fp_out = stream_writer(sys.stdout.buffer)
     stoplist = None
     format = "default"
     no_headings = False
@@ -301,7 +299,7 @@ def main():
         if document_source:
             try:
                 if re.match(r"[^:/]+://", document_source):
-                    fp_in = urllib.urlopen(document_source)
+                    fp_in = urllib.request.urlopen(document_source)
                 else:
                     fp_in = open(document_source, "rb")
             except (IOError, URLError) as e:
