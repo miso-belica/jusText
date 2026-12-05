@@ -21,7 +21,7 @@ jobs:
 
       # only the dev tools, linting needs neither jusText nor lxml installed
       - run: uv run --locked --only-group dev ruff check --output-format=github .
-      - run: uv run --locked --only-group dev ruff format --check .
+      - run: uv run --locked --only-group dev ruff format --diff .
 
   tests:
     runs-on: ubuntu-latest
