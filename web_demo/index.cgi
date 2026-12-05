@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import html
 import os
 import sys
 import urllib.error
@@ -109,15 +110,15 @@ try:
 
         for i, paragraph in enumerate(paragraphs):
             word_sequence = []
-            for word in paragraph['text'].strip().split():
-                encoded_word = justext.core.html_escape(word.encode('utf-8'))
-                if word in stoplist:
+            for word in paragraph.text.split():
+                encoded_word = html.escape(word)
+                if word.lower() in stoplist:
                     word_sequence.append('<span class="stopword">%s</span>' % encoded_word)
                 else:
                     word_sequence.append(encoded_word)
             text = " ".join(word_sequence)
-            if paragraph['class'] == 'good':
-                if paragraph['heading']:
+            if paragraph.class_type == 'good':
+                if paragraph.heading:
                     class_ = 'heading'
                 else:
                     class_ = 'good'
@@ -125,16 +126,16 @@ try:
                 class_ = 'bad'
             processed_page.append('<div id="pd%i" class="paragraph_details %s">' % (i, class_))
             processed_page.append('<table>')
-            processed_page.append('<tr class="odd"><td class="attr">final class</td><td class="value">%s</td></tr>' % paragraph['class'])
-            processed_page.append('<tr class="even"><td class="attr">cotext-free class</td><td class="value">%s</td></tr>' % paragraph['cfclass'])
-            processed_page.append('<tr class="odd"><td class="attr">heading</td><td class="value">%s</td></tr>' % paragraph['heading'])
-            processed_page.append('<tr class="even"><td class="attr">length (in characters)</td><td class="value">%i</td></tr>' % len(paragraph['text']))
-            processed_page.append('<tr class="odd"><td class="attr">number of characters within links</td><td class="value">%i</td></tr>' % paragraph['linked_char_count'])
-            processed_page.append('<tr class="even"><td class="attr">link density</td><td class="value">%.3f</td></tr>' % paragraph['link_density'])
-            processed_page.append('<tr class="odd"><td class="attr">number of words</td><td class="value">%i</td></tr>' % paragraph['word_count'])
-            processed_page.append('<tr class="even"><td class="attr">number of stopwords</td><td class="value">%i</td></tr>' % paragraph['stopword_count'])
-            processed_page.append('<tr class="odd"><td class="attr">stopword density</td><td class="value">%.3f</td></tr>' % paragraph['stopword_density'])
-            processed_page.append('<tr class="even"><td colspan="2" class="value">%s</td></tr>' % paragraph['dom_path'])
+            processed_page.append('<tr class="odd"><td class="attr">final class</td><td class="value">%s</td></tr>' % paragraph.class_type)
+            processed_page.append('<tr class="even"><td class="attr">cotext-free class</td><td class="value">%s</td></tr>' % paragraph.cf_class)
+            processed_page.append('<tr class="odd"><td class="attr">heading</td><td class="value">%s</td></tr>' % paragraph.heading)
+            processed_page.append('<tr class="even"><td class="attr">length (in characters)</td><td class="value">%i</td></tr>' % len(paragraph.text))
+            processed_page.append('<tr class="odd"><td class="attr">number of characters within links</td><td class="value">%i</td></tr>' % paragraph.chars_count_in_links)
+            processed_page.append('<tr class="even"><td class="attr">link density</td><td class="value">%.3f</td></tr>' % paragraph.links_density())
+            processed_page.append('<tr class="odd"><td class="attr">number of words</td><td class="value">%i</td></tr>' % paragraph.words_count)
+            processed_page.append('<tr class="even"><td class="attr">number of stopwords</td><td class="value">%i</td></tr>' % paragraph.stopwords_count(stoplist))
+            processed_page.append('<tr class="odd"><td class="attr">stopword density</td><td class="value">%.3f</td></tr>' % paragraph.stopwords_density(stoplist))
+            processed_page.append('<tr class="even"><td colspan="2" class="value">%s</td></tr>' % paragraph.dom_path)
             processed_page.append('</table>')
             processed_page.append('</div>')
             processed_page.append('<p class="%s" onmouseover="show_paragraph_details(this, \'pd%i\');" onmouseout="hide_paragraph_details(this, \'pd%i\');">%s</p>' % (
