@@ -78,6 +78,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
+          python-version: "3.10"  # `requires-python` of the script, `--with-requirements` reads only its dependencies
 
       # dependencies come from the script's inline metadata, not from the project
       - run: >-
