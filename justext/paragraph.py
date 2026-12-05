@@ -6,7 +6,7 @@ from .utils import normalize_whitespace
 HEADINGS_PATTERN = re.compile(r"\bh\d\b")
 
 
-class Paragraph(object):
+class Paragraph:
     """Object representing one block of text in HTML."""
 
     def __init__(self, path):

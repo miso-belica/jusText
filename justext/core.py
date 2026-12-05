@@ -254,8 +254,6 @@ def preprocessor(dom):
     return dom
 
 
-# super(...).__init__() breaks Python 2.7 - TypeError: super() argument 1 must be type, not classobj
-# noinspection PyMissingConstructor
 class ParagraphMaker(ContentHandler):
     """
     A class for converting a HTML page represented as a DOM object into a list
@@ -270,6 +268,7 @@ class ParagraphMaker(ContentHandler):
         return handler.paragraphs
 
     def __init__(self):
+        super().__init__()
         self.path = PathInfo()
         self.paragraphs = []
         self.paragraph = None
@@ -327,7 +326,7 @@ class ParagraphMaker(ContentHandler):
         self.br = False
 
 
-class PathInfo(object):
+class PathInfo:
     def __init__(self):
         # list of triples (tag name, order, children)
         self._elements = []
