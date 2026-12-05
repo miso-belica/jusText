@@ -79,7 +79,7 @@ try:
             selected = 'selected="selected"'
         else:
             selected = ""
-        sl_options.append('<option value="%s" %s>%s</option>' % (stoplist, selected, stoplist.replace("_", " ")))
+        sl_options.append(f'<option value="{stoplist}" {selected}>{stoplist.replace("_", " ")}</option>')
     select_language_options = "\n".join(sl_options)
 
     if no_headings:
@@ -97,9 +97,9 @@ try:
         if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
             raise FormInputError("Only http:// and https:// URLs are supported")
         try:
-            html_text = urllib.request.urlopen(url).read()
+            html_text = urllib.request.urlopen(url).read()  # noqa: S310 - the scheme is checked above
         except (ValueError, urllib.error.URLError) as e:
-            raise FormInputError("Unable to retrieve the URL: %s" % html.escape(str(e)))
+            raise FormInputError(f"Unable to retrieve the URL: {html.escape(str(e))}")
 
         if language in STOPLISTS and language != ANY_LANGUAGE:
             stoplist = justext.get_stoplist(language)
@@ -126,7 +126,7 @@ try:
             for word in paragraph.text.split():
                 encoded_word = html.escape(word)
                 if word.lower() in stoplist:
-                    word_sequence.append('<span class="stopword">%s</span>' % encoded_word)
+                    word_sequence.append(f'<span class="stopword">{encoded_word}</span>')
                 else:
                     word_sequence.append(encoded_word)
             text = " ".join(word_sequence)
@@ -137,51 +137,46 @@ try:
                     class_ = "good"
             else:
                 class_ = "bad"
-            processed_page.append('<div id="pd%i" class="paragraph_details %s">' % (i, class_))
+            processed_page.append(f'<div id="pd{i}" class="paragraph_details {class_}">')
             processed_page.append("<table>")
             processed_page.append(
-                '<tr class="odd"><td class="attr">final class</td><td class="value">%s</td></tr>' % paragraph.class_type
+                f'<tr class="odd"><td class="attr">final class</td><td class="value">{paragraph.class_type}</td></tr>'
             )
             processed_page.append(
-                '<tr class="even"><td class="attr">cotext-free class</td><td class="value">%s</td></tr>'
-                % paragraph.cf_class
+                f'<tr class="even"><td class="attr">cotext-free class</td><td class="value">{paragraph.cf_class}</td></tr>'
             )
             processed_page.append(
-                '<tr class="odd"><td class="attr">heading</td><td class="value">%s</td></tr>' % paragraph.heading
+                f'<tr class="odd"><td class="attr">heading</td><td class="value">{paragraph.heading}</td></tr>'
             )
             processed_page.append(
-                '<tr class="even"><td class="attr">length (in characters)</td><td class="value">%i</td></tr>'
-                % len(paragraph.text)
+                f'<tr class="even"><td class="attr">length (in characters)</td><td class="value">{len(paragraph.text)}</td></tr>'
             )
             processed_page.append(
-                '<tr class="odd"><td class="attr">number of characters within links</td><td class="value">%i</td></tr>'
-                % paragraph.chars_count_in_links
+                '<tr class="odd"><td class="attr">number of characters within links</td>'
+                f'<td class="value">{paragraph.chars_count_in_links}</td></tr>'
             )
             processed_page.append(
-                '<tr class="even"><td class="attr">link density</td><td class="value">%.3f</td></tr>'
-                % paragraph.links_density()
+                f'<tr class="even"><td class="attr">link density</td><td class="value">{paragraph.links_density():.3f}</td></tr>'
             )
             processed_page.append(
-                '<tr class="odd"><td class="attr">number of words</td><td class="value">%i</td></tr>'
-                % paragraph.words_count
+                f'<tr class="odd"><td class="attr">number of words</td><td class="value">{paragraph.words_count}</td></tr>'
             )
             processed_page.append(
-                '<tr class="even"><td class="attr">number of stopwords</td><td class="value">%i</td></tr>'
-                % paragraph.stopwords_count(stoplist)
+                '<tr class="even"><td class="attr">number of stopwords</td>'
+                f'<td class="value">{paragraph.stopwords_count(stoplist)}</td></tr>'
             )
             processed_page.append(
-                '<tr class="odd"><td class="attr">stopword density</td><td class="value">%.3f</td></tr>'
-                % paragraph.stopwords_density(stoplist)
+                f'<tr class="odd"><td class="attr">stopword density</td><td class="value">{paragraph.stopwords_density(stoplist):.3f}</td></tr>'
             )
-            processed_page.append('<tr class="even"><td colspan="2" class="value">%s</td></tr>' % paragraph.dom_path)
+            processed_page.append(f'<tr class="even"><td colspan="2" class="value">{paragraph.dom_path}</td></tr>')
             processed_page.append("</table>")
             processed_page.append("</div>")
             processed_page.append(
-                '<p class="%s" onmouseover="show_paragraph_details(this, \'pd%i\');" onmouseout="hide_paragraph_details(this, \'pd%i\');">%s</p>'
-                % (class_, i, i, text)
+                f'<p class="{class_}" onmouseover="show_paragraph_details(this, \'pd{i}\');"'
+                f" onmouseout=\"hide_paragraph_details(this, 'pd{i}');\">{text}</p>"
             )
 except FormInputError as e:
-    error = '<div id="error">%s</div>' % str(e)
+    error = f'<div id="error">{e}</div>'
 else:
     error = ""
 
@@ -190,7 +185,7 @@ else:
 print("Content-type: text/html")
 print()
 print(
-    """<html>
+    f"""<html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" type="text/css" href="style.css" />
@@ -205,16 +200,16 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
 </div>
 <form action="." method="get">
 <fieldset>
-%(error)s
+{error}
 <div id="basic_options">
 <table>
   <tr>
     <td class="label">URL</td>
-    <td><input name="url" type="text" value="%(url)s" class="wide" /></td>
+    <td><input name="url" type="text" value="{html.escape(url)}" class="wide" /></td>
   </tr>
   <tr>
     <td class="label">Language</td>
-    <td><select name="language" />%(select_language_options)s</select></td>
+    <td><select name="language" />{select_language_options}</select></td>
   </tr>
 </table>
 </div>
@@ -223,35 +218,35 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
 <table>
   <tr>
     <td>No headings</td>
-    <td><input type="checkbox" name="no_headings" %(no_headings_checked)s /></td>
+    <td><input type="checkbox" name="no_headings" {no_headings_checked} /></td>
   </tr>
   <tr>
     <td>Length low</td>
-    <td><input name="length_low" type="text" value="%(length_low_str)s" /></td>
+    <td><input name="length_low" type="text" value="{html.escape(length_low_str)}" /></td>
   </tr>
   <tr>
     <td>Length high</td>
-    <td><input name="length_high" type="text" value="%(length_high_str)s" /></td>
+    <td><input name="length_high" type="text" value="{html.escape(length_high_str)}" /></td>
   </tr>
   <tr>
     <td>Stopwords low</td>
-    <td><input name="stopwords_low" type="text" value="%(stopwords_low_str)s" /></td>
+    <td><input name="stopwords_low" type="text" value="{html.escape(stopwords_low_str)}" /></td>
   </tr>
   <tr>
     <td>Stopwords high</td>
-    <td><input name="stopwords_high" type="text" value="%(stopwords_high_str)s" /></td>
+    <td><input name="stopwords_high" type="text" value="{html.escape(stopwords_high_str)}" /></td>
   </tr>
   <tr>
     <td>Max link density</td>
-    <td><input name="max_link_density" type="text" value="%(max_link_density_str)s" /></td>
+    <td><input name="max_link_density" type="text" value="{html.escape(max_link_density_str)}" /></td>
   </tr>
   <tr>
     <td>Max good paragraph distance</td>
-    <td><input name="max_good_distance" type="text" value="%(max_good_distance_str)s" /></td>
+    <td><input name="max_good_distance" type="text" value="{html.escape(max_good_distance_str)}" /></td>
   </tr>
   <tr>
     <td>Max heading distance</td>
-    <td><input name="max_heading_distance" type="text" value="%(max_heading_distance_str)s" /></td>
+    <td><input name="max_heading_distance" type="text" value="{html.escape(max_heading_distance_str)}" /></td>
   </tr>
 </table>
 </div>
@@ -264,19 +259,6 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
 </fieldset>
 </form>
 """
-    % {
-        "error": error,
-        "url": html.escape(url),
-        "select_language_options": select_language_options,
-        "no_headings_checked": no_headings_checked,
-        "length_low_str": html.escape(length_low_str),
-        "length_high_str": html.escape(length_high_str),
-        "stopwords_low_str": html.escape(stopwords_low_str),
-        "stopwords_high_str": html.escape(stopwords_high_str),
-        "max_link_density_str": html.escape(max_link_density_str),
-        "max_good_distance_str": html.escape(max_good_distance_str),
-        "max_heading_distance_str": html.escape(max_heading_distance_str),
-    }
 )
 
 # output or processing
@@ -288,10 +270,9 @@ if url and not error:
   <a href="javascript:show_boilerplate();" id="show_boilerplate_link" style="display: none">Show boilerplate</a>
 </p>
 <div id="output_wrapper">
-%s
+{}
 </div>
-"""
-        % "\n".join(processed_page)
+""".format("\n".join(processed_page))
     )
 
 # footer

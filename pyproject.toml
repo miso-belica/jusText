@@ -66,6 +66,7 @@ addopts = "--quiet --tb=short --color=yes --cov=justext --cov-report=term-missin
 
 [tool.ruff]
 line-length = 120
+extend-include = ["web_demo/index.cgi"]  # a Python script without the .py suffix
 
 [tool.ruff.lint]
 # On top of ruff's defaults: the whole pycodestyle errors, Pyflakes, isort and pyupgrade sets (the defaults have only
@@ -82,3 +83,4 @@ ignore = ["TRY003"]  # long messages in `raise X(...)` are fine
 "__main__.py" = ["F403", "F405"]  # `from .core import *` is intentional
 "**/test_*.py" = ["S101", "S603"]  # pytest asserts; subprocess runs our own CLI
 "tools/stopwords/build_stoplists.py" = ["S310", "S603"]  # fixed Wikimedia URL and our own command
+"web_demo/index.cgi" = ["TRY301"]  # form errors are raised to the script's top-level `try`, which shows them
