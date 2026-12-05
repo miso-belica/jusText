@@ -10,6 +10,9 @@ import urllib.request
 import justext
 import justext.core
 
+# the page declares UTF-8, the locale of the web server may differ
+sys.stdout.reconfigure(encoding='utf-8')
+
 ANY_LANGUAGE = '-Any_language-'
 STOPLISTS = [ANY_LANGUAGE] + sorted(justext.get_stoplists())
 

@@ -65,3 +65,10 @@ def test_escapes_the_form_values():
 
     assert "<script>alert(1)" not in page
     assert 'value="&lt;b&gt;"' in page
+
+
+def test_writes_utf8_whatever_the_locale_is():
+    env = dict(os.environ, QUERY_STRING=urlencode({"url": "ftp://ľščťž"}), PYTHONIOENCODING="ascii")
+    result = subprocess.run([sys.executable, str(SCRIPT)], env=env, capture_output=True, check=True)
+
+    assert 'value="ftp://ľščťž"' in result.stdout.decode("utf8")
