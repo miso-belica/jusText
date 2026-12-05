@@ -62,3 +62,25 @@ def test_enc_force_overrides_the_declared_encoding(tmp_path):
     result = run_cli("--encoding=iso-8859-1", "--enc-force", str(path))
 
     assert TEXT.strip() in result.stdout.decode("utf8")
+
+
+def test_stoplist_file_and_output_file(tmp_path):
+    stoplist = tmp_path / "stoplist.txt"
+    stoplist.write_text("se\nde\nla\net\nle\nest\ntrès\n", encoding="utf8")
+    page = tmp_path / "page.html"
+    page.write_bytes(HTML.encode("iso-8859-1"))
+    output = tmp_path / "output.txt"
+
+    run_cli("-s", str(stoplist), "-o", str(output), str(page))
+
+    assert output.read_text(encoding="utf8").startswith("<p> " + TEXT.strip())
+
+
+def test_stoplist_file_not_in_utf8(tmp_path):
+    stoplist = tmp_path / "stoplist.txt"
+    stoplist.write_bytes("très\n".encode("utf-16"))
+
+    result = run_cli("-s", str(stoplist), stdin=HTML.encode("iso-8859-1"), check=False)
+
+    assert result.returncode == 1
+    assert b"probably not in UTF-8" in result.stderr
