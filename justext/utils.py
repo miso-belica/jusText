@@ -5,8 +5,8 @@ import pkgutil
 
 # BOM (U+FEFF) and its byte-swapped counterpart (U+FFFE) are not matched by
 # `\s` but they carry no visible content, so treat them as white-space.
-MULTIPLE_WHITESPACE_PATTERN = re.compile(r"[\s﻿￾]+", re.UNICODE)
-ONLY_WHITESPACE_PATTERN = re.compile(r"\A[\s﻿￾]*\Z", re.UNICODE)
+MULTIPLE_WHITESPACE_PATTERN = re.compile(r"[\s﻿￾]+")
+ONLY_WHITESPACE_PATTERN = re.compile(r"\A[\s﻿￾]*\Z")
 
 
 def normalize_whitespace(text):
