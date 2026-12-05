@@ -44,3 +44,22 @@ jobs:
         env:
           CI: 1
           PYTHONDONTWRITEBYTECODE: 1
+
+  tests-stopwords-tool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      # dependencies come from the script's inline metadata, not from the project
+      - run: >-
+          uv run --no-project --with pytest --with-requirements tools/stopwords/build_stoplists.py
+          pytest tools/stopwords -o addopts=""
+        env:
+          CI: 1
+          PYTHONDONTWRITEBYTECODE: 1

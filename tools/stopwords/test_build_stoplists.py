@@ -1,4 +1,6 @@
-"""Run with: uv run --no-project --with pytest --with wikiextractor==3.1.0 pytest tools/stopwords -o addopts="" """
+"""Run with:
+uv run --no-project --with pytest --with-requirements tools/stopwords/build_stoplists.py pytest tools/stopwords -o addopts=""
+"""
 
 import bz2
 import shutil
