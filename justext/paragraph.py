@@ -2,7 +2,6 @@ import re
 
 from .utils import normalize_whitespace
 
-
 HEADINGS_PATTERN = re.compile(r"\bh\d\b")
 
 

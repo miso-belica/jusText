@@ -1,8 +1,8 @@
 import lxml.etree
 import pytest
-
 from lxml import html
-from justext.core import preprocessor, html_to_dom
+
+from justext.core import html_to_dom, preprocessor
 
 
 def test_remove_comments():

@@ -5,7 +5,6 @@ import shutil
 from collections import Counter
 
 import pytest
-
 from build_stoplists import count_words, download_dump, extract_text, main, pick_stopwords
 
 DUMP = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.10/" xml:lang="sk">

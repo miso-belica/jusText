@@ -1,4 +1,5 @@
 import codecs
+
 import pytest
 
 from justext.core import JustextDecodeError, JustextError, decode_html, html_to_dom

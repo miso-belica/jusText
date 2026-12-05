@@ -7,14 +7,14 @@ This software is licensed as described in the file LICENSE.rst.
 import codecs
 import re
 from contextlib import suppress
+from xml.sax.handler import ContentHandler
+
 import lxml.html
 import lxml.sax
-
 from lxml.html.clean import Cleaner
-from xml.sax.handler import ContentHandler
+
 from .paragraph import Paragraph
 from .utils import is_blank
-
 
 MAX_LINK_DENSITY_DEFAULT = 0.2
 LENGTH_LOW_DEFAULT = 70

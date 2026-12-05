@@ -132,6 +132,7 @@ def output_krdwrd(paragraphs, fp=sys.stdout):
 
 def main():
     import getopt
+
     from justext import __version__ as VERSION
 
     try:

@@ -1,7 +1,7 @@
-import re
 import os
-import sys
 import pkgutil
+import re
+import sys
 
 # BOM (U+FEFF) and its byte-swapped counterpart (U+FFFE) are not matched by
 # `\s` but they carry no visible content, so treat them as white-space.
