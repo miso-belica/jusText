@@ -20,7 +20,7 @@ def run_demo(query_string=""):
 @pytest.fixture
 def page_url():
     text = "This sentence is the main content of the page and the reader should see it in the output. " * 3
-    body = ("<html><body><p>%s</p></body></html>" % text).encode("utf8")
+    body = (f"<html><body><p>{text}</p></body></html>").encode()
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -34,7 +34,7 @@ def page_url():
 
     server = HTTPServer(("127.0.0.1", 0), Handler)
     Thread(target=server.serve_forever, daemon=True).start()
-    yield "http://127.0.0.1:%i/" % server.server_port
+    yield f"http://127.0.0.1:{server.server_port}/"
     server.shutdown()
 
 

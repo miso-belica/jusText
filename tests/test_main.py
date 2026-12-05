@@ -4,7 +4,7 @@ import sys
 import pytest
 
 TEXT = "Café se trouve près de la gare et le thé est très bon, vraiment. " * 10
-HTML = '<html><head><meta charset="iso-8859-1"></head><body><p>%s</p></body></html>' % TEXT
+HTML = f'<html><head><meta charset="iso-8859-1"></head><body><p>{TEXT}</p></body></html>'
 
 
 def run_cli(*args, stdin=None, check=True):
@@ -46,7 +46,7 @@ def test_enc_errors_applies_to_invalid_bytes(tmp_path, enc_errors):
 
 def test_encoding_option_for_a_page_without_charset_meta(tmp_path):
     path = tmp_path / "page.html"
-    path.write_bytes(("<html><body><p>%s</p></body></html>" % TEXT).encode("iso-8859-1"))
+    path.write_bytes((f"<html><body><p>{TEXT}</p></body></html>").encode("iso-8859-1"))
 
     result = run_cli("--encoding=iso-8859-1", str(path))
 
@@ -55,7 +55,7 @@ def test_encoding_option_for_a_page_without_charset_meta(tmp_path):
 
 def test_enc_force_overrides_the_declared_encoding(tmp_path):
     # the page claims to be utf-8 but really is iso-8859-1
-    html = '<html><head><meta charset="utf-8"></head><body><p>%s</p></body></html>' % TEXT
+    html = f'<html><head><meta charset="utf-8"></head><body><p>{TEXT}</p></body></html>'
     path = tmp_path / "page.html"
     path.write_bytes(html.encode("iso-8859-1"))
 

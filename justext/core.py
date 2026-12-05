@@ -337,7 +337,7 @@ class PathInfo:
 
     @property
     def xpath(self):
-        return "/" + "/".join("%s[%d]" % e[:2] for e in self._elements)
+        return "/" + "/".join(f"{tag}[{index}]" for tag, index, _ in self._elements)
 
     def append(self, tag_name):
         children = self._get_children()
