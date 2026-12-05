@@ -11,33 +11,35 @@ import justext
 import justext.core
 
 # the page declares UTF-8, the locale of the web server may differ
-sys.stdout.reconfigure(encoding='utf-8')
+sys.stdout.reconfigure(encoding="utf-8")
 
-ANY_LANGUAGE = '-Any_language-'
+ANY_LANGUAGE = "-Any_language-"
 STOPLISTS = [ANY_LANGUAGE] + sorted(justext.get_stoplists())
 
 # get form values
-form = urllib.parse.parse_qs(os.environ.get('QUERY_STRING', ''))
+form = urllib.parse.parse_qs(os.environ.get("QUERY_STRING", ""))
 
 
 def getfirst(name, default=None):
     return form.get(name, [default])[0]
 
 
-url = getfirst('url', '').strip()
-language = getfirst('language')
-no_headings = getfirst('no_headings', justext.core.NO_HEADINGS_DEFAULT)
-length_low_str = getfirst('length_low', str(justext.core.LENGTH_LOW_DEFAULT))
-length_high_str = getfirst('length_high', str(justext.core.LENGTH_HIGH_DEFAULT))
-stopwords_low_str = getfirst('stopwords_low', str(justext.core.STOPWORDS_LOW_DEFAULT))
-stopwords_high_str = getfirst('stopwords_high', str(justext.core.STOPWORDS_HIGH_DEFAULT))
-max_link_density_str = getfirst('max_link_density', str(justext.core.MAX_LINK_DENSITY_DEFAULT))
+url = getfirst("url", "").strip()
+language = getfirst("language")
+no_headings = getfirst("no_headings", justext.core.NO_HEADINGS_DEFAULT)
+length_low_str = getfirst("length_low", str(justext.core.LENGTH_LOW_DEFAULT))
+length_high_str = getfirst("length_high", str(justext.core.LENGTH_HIGH_DEFAULT))
+stopwords_low_str = getfirst("stopwords_low", str(justext.core.STOPWORDS_LOW_DEFAULT))
+stopwords_high_str = getfirst("stopwords_high", str(justext.core.STOPWORDS_HIGH_DEFAULT))
+max_link_density_str = getfirst("max_link_density", str(justext.core.MAX_LINK_DENSITY_DEFAULT))
 # empty means no limit
-max_good_distance_str = getfirst('max_good_distance', '')
-max_heading_distance_str = getfirst('max_heading_distance', str(justext.core.MAX_HEADING_DISTANCE_DEFAULT))
+max_good_distance_str = getfirst("max_good_distance", "")
+max_heading_distance_str = getfirst("max_heading_distance", str(justext.core.MAX_HEADING_DISTANCE_DEFAULT))
+
 
 class FormInputError(Exception):
     pass
+
 
 try:
     # parse form values
@@ -76,24 +78,23 @@ try:
         if stoplist == language:
             selected = 'selected="selected"'
         else:
-            selected = ''
-        sl_options.append('<option value="%s" %s>%s</option>' % (
-            stoplist, selected, stoplist.replace('_', ' ')))
-    select_language_options = '\n'.join(sl_options)
+            selected = ""
+        sl_options.append('<option value="%s" %s>%s</option>' % (stoplist, selected, stoplist.replace("_", " ")))
+    select_language_options = "\n".join(sl_options)
 
     if no_headings:
         no_headings_checked = 'checked="checked"'
     else:
-        no_headings_checked = ''
+        no_headings_checked = ""
 
     if input_errors:
-        raise FormInputError('</br>\n'.join(input_errors))
+        raise FormInputError("</br>\n".join(input_errors))
 
     # process the URL, prepare for output
     processed_page = []
     if url:
         # urlopen() reads file:// and other schemes too, never expose the local files
-        if urllib.parse.urlsplit(url).scheme not in ('http', 'https'):
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
             raise FormInputError("Only http:// and https:// URLs are supported")
         try:
             html_text = urllib.request.urlopen(url).read()
@@ -106,13 +107,19 @@ try:
             stoplist = set()
             stopwords_low = 0
             stopwords_high = 0
-        paragraphs = justext.justext(html_text, stoplist,
-                length_low=length_low, length_high=length_high,
-                stopwords_low=stopwords_low, stopwords_high=stopwords_high,
-                max_link_density=max_link_density,
-                max_good_distance=max_good_distance,
-                max_heading_distance=max_heading_distance,
-                no_headings=no_headings, enc_errors='ignore')
+        paragraphs = justext.justext(
+            html_text,
+            stoplist,
+            length_low=length_low,
+            length_high=length_high,
+            stopwords_low=stopwords_low,
+            stopwords_high=stopwords_high,
+            max_link_density=max_link_density,
+            max_good_distance=max_good_distance,
+            max_heading_distance=max_heading_distance,
+            no_headings=no_headings,
+            enc_errors="ignore",
+        )
 
         for i, paragraph in enumerate(paragraphs):
             word_sequence = []
@@ -123,39 +130,67 @@ try:
                 else:
                     word_sequence.append(encoded_word)
             text = " ".join(word_sequence)
-            if paragraph.class_type == 'good':
+            if paragraph.class_type == "good":
                 if paragraph.heading:
-                    class_ = 'heading'
+                    class_ = "heading"
                 else:
-                    class_ = 'good'
+                    class_ = "good"
             else:
-                class_ = 'bad'
+                class_ = "bad"
             processed_page.append('<div id="pd%i" class="paragraph_details %s">' % (i, class_))
-            processed_page.append('<table>')
-            processed_page.append('<tr class="odd"><td class="attr">final class</td><td class="value">%s</td></tr>' % paragraph.class_type)
-            processed_page.append('<tr class="even"><td class="attr">cotext-free class</td><td class="value">%s</td></tr>' % paragraph.cf_class)
-            processed_page.append('<tr class="odd"><td class="attr">heading</td><td class="value">%s</td></tr>' % paragraph.heading)
-            processed_page.append('<tr class="even"><td class="attr">length (in characters)</td><td class="value">%i</td></tr>' % len(paragraph.text))
-            processed_page.append('<tr class="odd"><td class="attr">number of characters within links</td><td class="value">%i</td></tr>' % paragraph.chars_count_in_links)
-            processed_page.append('<tr class="even"><td class="attr">link density</td><td class="value">%.3f</td></tr>' % paragraph.links_density())
-            processed_page.append('<tr class="odd"><td class="attr">number of words</td><td class="value">%i</td></tr>' % paragraph.words_count)
-            processed_page.append('<tr class="even"><td class="attr">number of stopwords</td><td class="value">%i</td></tr>' % paragraph.stopwords_count(stoplist))
-            processed_page.append('<tr class="odd"><td class="attr">stopword density</td><td class="value">%.3f</td></tr>' % paragraph.stopwords_density(stoplist))
+            processed_page.append("<table>")
+            processed_page.append(
+                '<tr class="odd"><td class="attr">final class</td><td class="value">%s</td></tr>' % paragraph.class_type
+            )
+            processed_page.append(
+                '<tr class="even"><td class="attr">cotext-free class</td><td class="value">%s</td></tr>'
+                % paragraph.cf_class
+            )
+            processed_page.append(
+                '<tr class="odd"><td class="attr">heading</td><td class="value">%s</td></tr>' % paragraph.heading
+            )
+            processed_page.append(
+                '<tr class="even"><td class="attr">length (in characters)</td><td class="value">%i</td></tr>'
+                % len(paragraph.text)
+            )
+            processed_page.append(
+                '<tr class="odd"><td class="attr">number of characters within links</td><td class="value">%i</td></tr>'
+                % paragraph.chars_count_in_links
+            )
+            processed_page.append(
+                '<tr class="even"><td class="attr">link density</td><td class="value">%.3f</td></tr>'
+                % paragraph.links_density()
+            )
+            processed_page.append(
+                '<tr class="odd"><td class="attr">number of words</td><td class="value">%i</td></tr>'
+                % paragraph.words_count
+            )
+            processed_page.append(
+                '<tr class="even"><td class="attr">number of stopwords</td><td class="value">%i</td></tr>'
+                % paragraph.stopwords_count(stoplist)
+            )
+            processed_page.append(
+                '<tr class="odd"><td class="attr">stopword density</td><td class="value">%.3f</td></tr>'
+                % paragraph.stopwords_density(stoplist)
+            )
             processed_page.append('<tr class="even"><td colspan="2" class="value">%s</td></tr>' % paragraph.dom_path)
-            processed_page.append('</table>')
-            processed_page.append('</div>')
-            processed_page.append('<p class="%s" onmouseover="show_paragraph_details(this, \'pd%i\');" onmouseout="hide_paragraph_details(this, \'pd%i\');">%s</p>' % (
-                    class_, i, i, text))
+            processed_page.append("</table>")
+            processed_page.append("</div>")
+            processed_page.append(
+                '<p class="%s" onmouseover="show_paragraph_details(this, \'pd%i\');" onmouseout="hide_paragraph_details(this, \'pd%i\');">%s</p>'
+                % (class_, i, i, text)
+            )
 except FormInputError as e:
     error = '<div id="error">%s</div>' % str(e)
 else:
-    error = ''
+    error = ""
 
 
 # header + input form
 print("Content-type: text/html")
 print()
-print("""<html>
+print(
+    """<html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" type="text/css" href="style.css" />
@@ -228,23 +263,26 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
 </div>
 </fieldset>
 </form>
-""" % {
-        'error': error,
-        'url': html.escape(url),
-        'select_language_options': select_language_options,
-        'no_headings_checked': no_headings_checked,
-        'length_low_str': html.escape(length_low_str),
-        'length_high_str': html.escape(length_high_str),
-        'stopwords_low_str': html.escape(stopwords_low_str),
-        'stopwords_high_str': html.escape(stopwords_high_str),
-        'max_link_density_str': html.escape(max_link_density_str),
-        'max_good_distance_str': html.escape(max_good_distance_str),
-        'max_heading_distance_str': html.escape(max_heading_distance_str),
-})
+"""
+    % {
+        "error": error,
+        "url": html.escape(url),
+        "select_language_options": select_language_options,
+        "no_headings_checked": no_headings_checked,
+        "length_low_str": html.escape(length_low_str),
+        "length_high_str": html.escape(length_high_str),
+        "stopwords_low_str": html.escape(stopwords_low_str),
+        "stopwords_high_str": html.escape(stopwords_high_str),
+        "max_link_density_str": html.escape(max_link_density_str),
+        "max_good_distance_str": html.escape(max_good_distance_str),
+        "max_heading_distance_str": html.escape(max_heading_distance_str),
+    }
+)
 
 # output or processing
 if url and not error:
-    print("""
+    print(
+        """
 <p>
   <a href="javascript:hide_boilerplate();" id="hide_boilerplate_link">Hide boilerplate</a>
   <a href="javascript:show_boilerplate();" id="show_boilerplate_link" style="display: none">Show boilerplate</a>
@@ -252,7 +290,9 @@ if url and not error:
 <div id="output_wrapper">
 %s
 </div>
-""" % "\n".join(processed_page))
+"""
+        % "\n".join(processed_page)
+    )
 
 # footer
 print("""<div id="footer">
