@@ -58,3 +58,10 @@ def test_refuses_to_read_local_files():
 
     assert '<div id="error">' in page
     assert "STOPLISTS" not in page
+
+
+def test_escapes_the_form_values():
+    page = run_demo(urlencode({"url": '"><script>alert(1)</script>', "length_low": "<b>"}))
+
+    assert "<script>alert(1)" not in page
+    assert 'value="&lt;b&gt;"' in page

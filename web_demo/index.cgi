@@ -95,7 +95,7 @@ try:
         try:
             html_text = urllib.request.urlopen(url).read()
         except (ValueError, urllib.error.URLError) as e:
-            raise FormInputError("Unable to retrieve the URL: %s" % str(e))
+            raise FormInputError("Unable to retrieve the URL: %s" % html.escape(str(e)))
 
         if language in STOPLISTS and language != ANY_LANGUAGE:
             stoplist = justext.get_stoplist(language)
@@ -227,16 +227,16 @@ See the project page at <a href="http://corpus.tools/wiki/Justext">Corpus tools<
 </form>
 """ % {
         'error': error,
-        'url': url,
+        'url': html.escape(url),
         'select_language_options': select_language_options,
         'no_headings_checked': no_headings_checked,
-        'length_low_str': length_low_str,
-        'length_high_str': length_high_str,
-        'stopwords_low_str': stopwords_low_str,
-        'stopwords_high_str': stopwords_high_str,
-        'max_link_density_str': max_link_density_str,
-        'max_good_distance_str': max_good_distance_str,
-        'max_heading_distance_str': max_heading_distance_str,
+        'length_low_str': html.escape(length_low_str),
+        'length_high_str': html.escape(length_high_str),
+        'stopwords_low_str': html.escape(stopwords_low_str),
+        'stopwords_high_str': html.escape(stopwords_high_str),
+        'max_link_density_str': html.escape(max_link_density_str),
+        'max_good_distance_str': html.escape(max_good_distance_str),
+        'max_heading_distance_str': html.escape(max_heading_distance_str),
 })
 
 # output or processing
