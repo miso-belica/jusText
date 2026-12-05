@@ -6,13 +6,13 @@ This software is licensed as described in the file LICENSE.rst.
 
 import codecs
 import re
+from contextlib import suppress
 import lxml.html
 import lxml.sax
 
 from lxml.html.clean import Cleaner
 from xml.sax.handler import ContentHandler
 from .paragraph import Paragraph
-from ._compat import unicode, ignored, zip
 from .utils import is_blank
 
 
@@ -151,7 +151,7 @@ class JustextDecodeError(JustextError, UnicodeDecodeError):
 
 def html_to_dom(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=DEFAULT_ENC_ERRORS):
     """Converts HTML to DOM."""
-    if isinstance(html, unicode):
+    if isinstance(html, str):
         decoded_html = html
         # encode HTML for case it's XML with encoding declaration
         forced_encoding = encoding if encoding else default_encoding
@@ -190,7 +190,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
     Converts a `html` containing an HTML page into Unicode.
     Tries to guess character encoding from byte order mark or meta tag.
     """
-    if isinstance(html, unicode):
+    if isinstance(html, str):
         return html
 
     if encoding:
@@ -212,7 +212,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         declared_encoding = match.group(1).decode("ASCII")
         declared_encoding = _CODEC_BY_LABEL.get(declared_encoding.lower(), declared_encoding)
         # proceed unknown encoding as if it wasn't found at all
-        with ignored(LookupError):
+        with suppress(LookupError):
             codec = codecs.lookup(declared_encoding).name
             return _decode(html, codec, "justext.c1_controls" if codec in _C1_CONTROL_CODECS else errors)
 
