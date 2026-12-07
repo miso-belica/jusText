@@ -19,3 +19,13 @@ def test_text_is_normalized_once_for_repeated_reads(monkeypatch):
         assert paragraph.text == "Hello world"
 
     assert len(calls) == 1
+
+
+def test_text_includes_text_appended_after_it_was_read():
+    paragraph = Paragraph(PathInfo())
+    paragraph.append_text("Hello")
+    assert paragraph.text == "Hello"
+
+    paragraph.append_text(" world")
+
+    assert paragraph.text == "Hello world"

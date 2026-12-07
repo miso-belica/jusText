@@ -45,6 +45,7 @@ class Paragraph:
     def append_text(self, text):
         text = normalize_whitespace(text)
         self.text_nodes.append(text)
+        self._text = None
         return text
 
     def stopwords_count(self, stopwords):
