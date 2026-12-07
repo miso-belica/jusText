@@ -30,6 +30,9 @@ MAX_HEADING_DISTANCE_DEFAULT = 200
 MAX_GOOD_DISTANCE_DEFAULT = None
 PARAGRAPH_TAGS = frozenset(
     {
+        "address",
+        "article",
+        "aside",
         "body",
         "blockquote",
         "caption",
@@ -37,17 +40,29 @@ PARAGRAPH_TAGS = frozenset(
         "col",
         "colgroup",
         "dd",
+        "details",
+        "dir",
         "div",
         "dl",
         "dt",
         "fieldset",
         "figcaption",
+        "figure",
+        "footer",
         "form",
+        "header",
+        "hgroup",
+        "hr",
         "legend",
+        "main",
+        "ol",
         "optgroup",
         "option",
         "p",
         "pre",
+        "search",
+        "section",
+        "summary",
         "table",
         "td",
         "textarea",
@@ -227,6 +242,10 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
 
 def preprocessor(dom):
     "Removes unwanted parts of DOM."
+    # Block elements removed below leave an empty <div> behind to keep the paragraph break they were.
+    for element in dom.xpath("//nav | //menu | //dialog | //footer[not(ancestor::blockquote)]"):
+        _replace_with_empty_div(element)
+
     options = {
         "processing_instructions": False,
         "remove_unknown_tags": False,
@@ -242,16 +261,21 @@ def preprocessor(dom):
         "style": True,
         "embedded": True,
         "forms": True,
-        "kill_tags": ("head", "nav", "noscript", "svg", "menu", "dialog", "canvas", "audio", "video", "template"),
+        "kill_tags": ("head", "noscript", "svg", "canvas", "audio", "video", "template"),
     }
     cleaner = Cleaner(**options)
     dom = cleaner.clean_html(dom)
 
-    # <footer> inside <blockquote> holds the attribution of the quote
-    for footer in dom.xpath("//footer[not(ancestor::blockquote)]"):
-        footer.drop_tree()
-
     return dom
+
+
+def _replace_with_empty_div(element):
+    "Empties the element and turns it to <div>, the tail text stays."
+    for child in list(element):
+        element.remove(child)
+    element.attrib.clear()
+    element.text = None
+    element.tag = "div"
 
 
 class ParagraphMaker(ContentHandler):
