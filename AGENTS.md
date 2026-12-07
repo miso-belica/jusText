@@ -14,9 +14,9 @@ minimal change.
 ## Do NOT update the CHANGELOG in PRs
 This is to avoid conflicts between all PRs. Changelog should be updated right before the release.
 
-Add a line to the "Unreleased" section of the CHANGELOG file for anything an end user
-could notice: bug fixes, new features, new languages, dependency and support changes. Follow the
-existing style and prefixes.
+Before the release, add a line to the "Unreleased" section of the CHANGELOG file for anything
+an end user could notice: bug fixes, new features, new languages, dependency and support changes.
+Follow the existing style and prefixes.
 
 Purely internal work with no observable effect, a refactor, a typo in a comment, test-only
 changes, does not need an entry.
