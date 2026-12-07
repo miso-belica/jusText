@@ -12,6 +12,7 @@ class Paragraph:
         self.dom_path = path.dom
         self.xpath = path.xpath
         self.text_nodes = []
+        self._text = None
         self.chars_count_in_links = 0
         self.tags_count = 0
         self.class_type = ""  # short | neargood | good | bad
@@ -26,8 +27,10 @@ class Paragraph:
 
     @property
     def text(self):
-        text = "".join(self.text_nodes)
-        return normalize_whitespace(text.strip())
+        if self._text is None:
+            text = "".join(self.text_nodes)
+            self._text = normalize_whitespace(text.strip())
+        return self._text
 
     def __len__(self):
         return len(self.text)
@@ -42,6 +45,7 @@ class Paragraph:
     def append_text(self, text):
         text = normalize_whitespace(text)
         self.text_nodes.append(text)
+        self._text = None
         return text
 
     def stopwords_count(self, stopwords):

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **FEATURE:** Paragraph classification is about 3 times faster, the paragraph text is normalized only once instead of on every access [#94](https://github.com/miso-belica/jusText/pull/94).
 
 ## 5.0.0 (2026-12-05)
 - **BUG FIX:** The command line tool reads its input as bytes and decodes similar to browsers [#84](https://github.com/miso-belica/jusText/pull/84).
