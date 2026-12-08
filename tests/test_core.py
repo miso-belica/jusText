@@ -98,3 +98,42 @@ def test_list_between_good_paragraphs_is_kept_by_default():
     paragraphs = justext.justext(html, justext.get_stoplist("English"))
 
     assert [p.text for p in paragraphs if not p.is_boilerplate and p.text in items] == items
+
+
+def _texts(html):
+    return [p.text for p in justext.justext(html, set(), 0, 0, 0, 0)]
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "article",
+        "section",
+        "aside",
+        "header",
+        "main",
+        "ol",
+        "address",
+        "figure",
+        "details",
+        "summary",
+        "hgroup",
+        "search",
+        "dir",
+    ],
+)
+def test_block_element_separates_text_around_it(tag):
+    assert _texts(f"<div>Hello<{tag}>world</{tag}>again</div>") == ["Hello", "world", "again"]
+
+
+def test_hr_separates_text_around_it():
+    assert _texts("<div>Hello<hr>world</div>") == ["Hello", "world"]
+
+
+@pytest.mark.parametrize("tag", ["nav", "menu", "footer", "dialog"])
+def test_removed_element_separates_text_around_it(tag):
+    assert _texts(f"<div>Hello<{tag}>menu text</{tag}>again</div>") == ["Hello", "again"]
+
+
+def test_removed_footer_in_blockquote_is_not_a_removed_element():
+    assert _texts("<blockquote>Hello<footer>Jane</footer>again</blockquote>") == ["Hello", "Jane", "again"]

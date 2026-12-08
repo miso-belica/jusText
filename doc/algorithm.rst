@@ -13,16 +13,24 @@ The algorithm uses a simple way of segmentation. The contents of some HTML tags
 are (by default) visually formatted as blocks by web browsers. The idea is to
 form textual blocks by splitting the HTML page on these tags. A sequence of two or more ``<br>`` tags and tags below separates blocks.
 
+- ``<address>``
+- ``<article>``
+- ``<aside>``
 - ``<blockquote>``
 - ``<caption>``
 - ``<center>``
 - ``<col>``
 - ``<colgroup>``
 - ``<dd>``
+- ``<details>``
+- ``<dir>``
 - ``<div>``
 - ``<dl>``
 - ``<dt>``
 - ``<fieldset>``
+- ``<figcaption>``
+- ``<figure>``
+- ``<footer>``
 - ``<form>``
 - ``<h1>``
 - ``<h2>``
@@ -30,12 +38,20 @@ form textual blocks by splitting the HTML page on these tags. A sequence of two 
 - ``<h4>``
 - ``<h5>``
 - ``<h6>``
+- ``<header>``
+- ``<hgroup>``
+- ``<hr>``
 - ``<legend>``
 - ``<li>``
+- ``<main>``
+- ``<ol>``
 - ``<optgroup>``
 - ``<option>``
 - ``<p>``
 - ``<pre>``
+- ``<search>``
+- ``<section>``
+- ``<summary>``
 - ``<table>``
 - ``<td>``
 - ``<textarea>``
