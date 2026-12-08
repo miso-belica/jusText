@@ -175,12 +175,16 @@ def html_to_dom(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         decoded_html = decode_html(html, default_encoding, encoding, errors)
 
     try:
-        dom = lxml.html.fromstring(decoded_html, parser=lxml.html.HTMLParser())
-    except ValueError:
-        # Unicode strings with encoding declaration are not supported.
-        # for XHTML files with encoding declaration, use the declared encoding
-        # the HTML parser ignores the XML declaration, so pass the already decoded text in a known encoding
-        dom = lxml.html.fromstring(decoded_html.encode("utf-8"), parser=lxml.html.HTMLParser(encoding="utf-8"))
+        try:
+            dom = lxml.html.fromstring(decoded_html, parser=lxml.html.HTMLParser())
+        except ValueError:
+            # Unicode strings with encoding declaration are not supported.
+            # for XHTML files with encoding declaration, use the declared encoding
+            # the HTML parser ignores the XML declaration, so pass the already decoded text in a known encoding
+            dom = lxml.html.fromstring(decoded_html.encode("utf-8"), parser=lxml.html.HTMLParser(encoding="utf-8"))
+    except lxml.etree.ParserError:
+        # only the document without any element (empty, white-space or comments only) behaves like `<html></html>`
+        dom = lxml.html.Element("html")
 
     return dom
 

@@ -1,5 +1,3 @@
-import lxml.etree
-import pytest
 from lxml import html
 
 from justext.core import html_to_dom, preprocessor
@@ -130,7 +128,7 @@ def test_lxml_do_not_hold_context_from_previous_parsing():
     """
     html_to_dom("<justext></justext>")
 
-    with pytest.raises(lxml.etree.ParserError) as e:
-        html_to_dom("")
+    dom = html_to_dom("")
 
-    assert "justext" not in str(e.value)
+    assert dom.tag == "html"
+    assert len(dom) == 0

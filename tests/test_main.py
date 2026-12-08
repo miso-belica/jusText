@@ -91,3 +91,9 @@ def test_stoplist_file_not_in_utf8(tmp_path):
 
     assert result.returncode == 1
     assert b"probably not in UTF-8" in result.stderr
+
+
+def test_stdin_without_element_prints_nothing():
+    result = run_cli(stdin=b"")
+
+    assert result.stdout == b""
