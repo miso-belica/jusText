@@ -137,3 +137,25 @@ def test_removed_element_separates_text_around_it(tag):
 
 def test_removed_footer_in_blockquote_is_not_a_removed_element():
     assert _texts("<blockquote>Hello<footer>Jane</footer>again</blockquote>") == ["Hello", "Jane", "again"]
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        b"",
+        b"   ",
+        b"<!-- x -->",
+        b"\xef\xbb\xbf",
+        "",
+        "   ",
+        "<!-- x -->",
+        '<?xml version="1.0" encoding="utf-8"?><!-- x -->',
+        b'<?xml version="1.0" encoding="utf-8"?><!-- x -->',
+    ],
+)
+def test_document_without_element_gives_empty_html(html):
+    dom = justext.core.html_to_dom(html)
+
+    assert dom.tag == "html"
+    assert len(dom) == 0
+    assert _texts(html) == []
