@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new feature, option or language
+labels: [enhancement]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: |
+        What are you using jusText for, and why do you need this?
+        If there is no real-world use case behind it, say so. Do not make one up.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change? Show example input HTML and the output you want, if it applies.
+    validations:
+      required: true

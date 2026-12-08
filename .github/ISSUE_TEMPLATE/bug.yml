@@ -1,0 +1,50 @@
+name: Bug report
+description: jusText keeps boilerplate, drops good content, or crashes
+labels: [bug]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: |
+        What are you using jusText for, and how did you hit this?
+        If there is no real-world use case behind it, say so. Do not make one up.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input HTML
+      description: |
+        The smallest HTML that reproduces the problem. Paste HTML, not a URL,
+        because pages change or disappear.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code or command
+      description: How you ran jusText. Pseudo code is fine if it is clear.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected output
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: jusText version
+      placeholder: "5.0.0"
+    validations:
+      required: true

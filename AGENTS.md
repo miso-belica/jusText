@@ -23,3 +23,13 @@ changes, does not need an entry.
 
 ## Update documentation and web demo
 If any change is changing something what leaks to doc or the demo, it should be updated together.
+
+## Opening issues and pull requests
+- **Explain the motivation.** Say why the issue or PR exists and what real-world project uses
+  jusText this way. If there is no real use case behind it, say so plainly. Never invent one.
+- **Show input and output.** Give the input as HTML, never as a URL, because pages change or
+  disappear. Show the code you ran, the actual output and the expected output.
+- **Understand every line.** The human submitting a PR must be able to explain every line of it
+  without help from an AI tool. PRs that fail this are closed.
+- **Reply in the review threads.** Answer each review comment in its own thread on the PR. Do not
+  post one summary comment that answers everything.
