@@ -149,6 +149,7 @@ _BROWSER_CODEC_LABELS = {
 _CODEC_BY_LABEL = {label: codec for codec, labels in _BROWSER_CODEC_LABELS.items() for label in labels}
 # windows codecs whose undefined bytes are all in 0x80-0x9F, browsers decode them to C1 controls
 _C1_CONTROL_CODECS = frozenset({"cp1250", "cp1251", "cp1252", "cp1254", "cp1258"})
+LIST_XPATH_PATTERN = re.compile(r".*/(?:ul|ol)\[\d+\]")
 GOOD_OR_BAD = {"good", "bad"}
 GOOD_BAD_OR_NEARGOOD = GOOD_OR_BAD | {"neargood"}
 
@@ -478,25 +479,34 @@ def classify_paragraphs(
                 paragraph.cf_class = "bad"
 
 
-def _prev_neighbours(paragraphs, classes, max_good_distance):
+def _list_xpath(paragraph):
+    "XPath of the innermost list the paragraph is in, None outside of lists."
+    match = LIST_XPATH_PATTERN.match(paragraph.xpath)
+    return match and match.group()
+
+
+def _prev_neighbours(paragraphs, classes, max_good_distance, skip_bad_list_items=False):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
     with a class from classes, up to max_good_distance paragraphs far
     (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
-    the consumer is seen by the following paragraphs.
+    the consumer is seen by the following paragraphs. Bad paragraphs in
+    lists are not neighbours with skip_bad_list_items.
     """
     if max_good_distance is None:
         max_good_distance = float("inf")
     neighbour, neighbour_index = "bad", float("-inf")
     for i, paragraph in enumerate(paragraphs):
         yield neighbour if i - neighbour_index <= max_good_distance else "bad"
+        if skip_bad_list_items and paragraph.class_type == "bad" and _list_xpath(paragraph):
+            continue
         if paragraph.class_type in classes:
             neighbour, neighbour_index = paragraph.class_type, i
 
 
-def _next_neighbours(paragraphs, classes, max_good_distance):
+def _next_neighbours(paragraphs, classes, max_good_distance, skip_bad_list_items=False):
     """The same as _prev_neighbours, looking at the following paragraphs."""
-    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance)))
+    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, skip_bad_list_items)))
 
 
 def revise_paragraph_classification(
@@ -525,10 +535,10 @@ def revise_paragraph_classification(
             j += 1
 
     # classify short
-    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance))
-    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance))
-    prev_or_neargood = list(_prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance))
-    next_or_neargood = list(_next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance))
+    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, True))
+    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, True))
+    prev_or_neargood = list(_prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, True))
+    next_or_neargood = list(_next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, True))
     new_classes = {}
     for i, paragraph in enumerate(paragraphs):
         if paragraph.class_type != "short":
