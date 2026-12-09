@@ -222,3 +222,17 @@ def test_xhtml_namespace_is_removed_from_tags():
     dom = preprocessor(dom)
 
     assert [element.tag for element in dom.iter()] == ["html", "body", "p"]
+
+
+def test_removed_root_element_is_emptied():
+    dom = html.fromstring("<textarea class='big'>text</textarea>")
+    assert dom.tag == "textarea"
+
+    assert html.tostring(preprocessor(dom)).decode("utf8") == "<div></div>"
+
+
+def test_removed_root_element_with_kept_content_becomes_div():
+    dom = html.fromstring("<form action='/send'><p>text</p></form>")
+    assert dom.tag == "form"
+
+    assert html.tostring(preprocessor(dom)).decode("utf8") == "<div><p>text</p></div>"
