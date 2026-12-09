@@ -10,6 +10,7 @@ import re
 from contextlib import suppress
 from xml.sax.handler import ContentHandler
 
+import lxml.etree
 import lxml.html
 import lxml.sax
 from lxml.html.clean import Cleaner
@@ -245,6 +246,11 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
         return _decode(html, default_encoding, errors)
 
 
+_ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
+    (lxml.etree.Comment, "script", "style", "head", "base", "noscript", "svg", "canvas", "audio", "video", "template")
+)
+
+
 def preprocessor(dom):
     "Removes unwanted parts of DOM."
     # Block elements removed below leave an empty <div> behind to keep the paragraph break they were.
@@ -261,17 +267,32 @@ def preprocessor(dom):
         "meta": False,
         "links": False,
         "javascript": False,
-        "scripts": True,
-        "comments": True,
-        "style": True,
+        "scripts": False,
+        "comments": False,
+        "style": False,
+        "inline_style": True,
         "embedded": True,
         "forms": True,
-        "kill_tags": ("head", "noscript", "svg", "canvas", "audio", "video", "template"),
     }
     dom = copy.deepcopy(dom)
+    root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
+
+    # The root has no parent to be dropped from.
+    if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
+        root.clear()
+        root.tag = "div"
+
+    for element in reversed(list(root.iter())):
+        if element.tag in _ELEMENTS_REMOVED_WITH_CONTENT or _is_stylesheet_link(element):
+            element.drop_tree()
+
     Cleaner(**options)(dom)
 
     return dom
+
+
+def _is_stylesheet_link(element):
+    return element.tag == "link" and "stylesheet" in element.get("rel", "").lower()
 
 
 def _replace_with_empty_div(element):
