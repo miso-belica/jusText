@@ -159,3 +159,9 @@ def test_document_without_element_gives_empty_html(html):
     assert dom.tag == "html"
     assert len(dom) == 0
     assert _texts(html) == []
+
+
+def test_document_of_removed_element_with_removed_descendant_has_no_paragraphs():
+    paragraphs = justext.justext("<canvas>fallback<script>run()</script></canvas>", justext.get_stoplist("English"))
+
+    assert paragraphs == []
