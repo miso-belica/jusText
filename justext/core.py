@@ -288,13 +288,16 @@ def preprocessor(dom):
         "scripts": False,
         "comments": False,
         "style": False,
-        "inline_style": True,
+        "inline_style": False,
         "embedded": False,
         "forms": False,
     }
     dom = copy.deepcopy(dom)
     lxml.html.xhtml_to_html(dom)  # no XHTML namespace in tags, so they match the names below
     root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
+    lxml.etree.strip_attributes(root, "style")
+    for element in root.iter("image"):  # browsers treat it as <img>
+        element.tag = "img"
 
     # The root has no parent to be dropped from.
     if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
