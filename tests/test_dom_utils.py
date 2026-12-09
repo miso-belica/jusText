@@ -1,5 +1,5 @@
 import pytest
-from lxml import html
+from lxml import etree, html
 
 from justext.core import html_to_dom, preprocessor
 
@@ -198,3 +198,27 @@ def test_stylesheet_link_and_base_are_removed_from_body():
     )
 
     assert returned == '<html><body><link rel="canonical" href="/page">text</body></html>'
+
+
+def test_style_attribute_is_removed():
+    returned = _preprocessed("<div><p style='color: red' class='lead'>text</p></div>")
+
+    assert returned == '<div><p class="lead">text</p></div>'
+
+
+def test_image_is_renamed_to_img():
+    dom = html.fromstring("<div><image src='photo.jpg'></image></div>")
+    assert [element.tag for element in dom] == ["image"]
+
+    assert html.tostring(preprocessor(dom)).decode("utf8") == '<div><img src="photo.jpg"></div>'
+
+
+def test_xhtml_namespace_is_removed_from_tags():
+    dom = etree.fromstring(
+        "<html xmlns='http://www.w3.org/1999/xhtml'><body><p>text</p></body></html>", html.XHTMLParser()
+    )
+    assert dom.tag == "{http://www.w3.org/1999/xhtml}html"
+
+    dom = preprocessor(dom)
+
+    assert [element.tag for element in dom.iter()] == ["html", "body", "p"]
