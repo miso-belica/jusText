@@ -226,6 +226,17 @@ def test_xhtml_namespace_is_removed_from_tags():
     assert [element.tag for element in dom.iter()] == ["html", "body", "p"]
 
 
+def test_elements_with_xhtml_namespace_are_removed():
+    dom = etree.fromstring(
+        "<html xmlns='http://www.w3.org/1999/xhtml'><body><script>run()</script><form><p>text</p></form></body></html>",
+        html.XHTMLParser(),
+    )
+
+    dom = preprocessor(dom)
+
+    assert [element.tag for element in dom.iter()] == ["html", "body", "p"]
+
+
 def test_removed_root_element_is_emptied():
     dom = html.fromstring("<textarea class='big'>text</textarea>")
     assert dom.tag == "textarea"

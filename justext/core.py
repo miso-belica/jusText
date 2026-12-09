@@ -293,6 +293,7 @@ def preprocessor(dom):
         "forms": False,
     }
     dom = copy.deepcopy(dom)
+    lxml.html.xhtml_to_html(dom)  # no XHTML namespace in tags, so they match the names below
     root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
 
     # The root has no parent to be dropped from.
