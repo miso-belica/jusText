@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "jusText"
-version = "5.0.0"
+version = "5.1.0"
 description = "Heuristic based boilerplate removal tool"
 readme = "README.md"
 license = "BSD-2-Clause"

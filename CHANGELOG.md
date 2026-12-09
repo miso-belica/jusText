@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 5.1.0 (2026-12-09)
 - **FEATURE:** Paragraph classification is about 3 times faster, the paragraph text is normalized only once instead of on every access [#94](https://github.com/miso-belica/jusText/pull/94).
 - **BUG FIX:** `<ol>`, `<hr>`, HTML5 block elements and removed elements start a new paragraph [#96](https://github.com/miso-belica/jusText/pull/96).
 - **BUG FIX:** A document without any element (empty, white-space or comment only) no longer raises `ParserError`, `justext()` returns no paragraphs.
