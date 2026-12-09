@@ -5,6 +5,7 @@ This software is licensed as described in the file LICENSE.rst.
 """
 
 import codecs
+import copy
 import re
 from contextlib import suppress
 from xml.sax.handler import ContentHandler
@@ -267,8 +268,8 @@ def preprocessor(dom):
         "forms": True,
         "kill_tags": ("head", "noscript", "svg", "canvas", "audio", "video", "template"),
     }
-    cleaner = Cleaner(**options)
-    dom = cleaner.clean_html(dom)
+    dom = copy.deepcopy(dom)
+    Cleaner(**options)(dom)
 
     return dom
 
