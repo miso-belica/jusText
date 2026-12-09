@@ -185,3 +185,16 @@ def test_param_of_object_is_removed():
 
 def test_param_outside_of_object_is_removed_with_its_tail_kept():
     assert _preprocessed("<div>before<param name='movie' value='a.swf'>tail</div>") == "<div>beforetail</div>"
+
+
+def test_stylesheet_link_and_base_are_removed_from_body():
+    returned = _preprocessed(
+        "<html><body>"
+        "<base href='/base/'>"
+        "<link rel='alternate StyleSheet' href='style.css'>"
+        "<link rel='canonical' href='/page'>"
+        "text"
+        "</body></html>"
+    )
+
+    assert returned == '<html><body><link rel="canonical" href="/page">text</body></html>'
