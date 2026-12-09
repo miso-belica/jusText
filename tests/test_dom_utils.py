@@ -160,3 +160,18 @@ def _preprocessed(html_string):
 )
 def test_element_is_removed_with_its_content_but_tail_stays(element):
     assert _preprocessed(f"<div><p>before</p>{element} tail</div>") == "<div><p>before</p> tail</div>"
+
+
+@pytest.mark.parametrize("tag", ["form", "iframe", "embed", "layer", "object"])
+def test_element_is_removed_but_its_content_and_tail_stay(tag):
+    returned = _preprocessed(f"<div><p>before</p><{tag}>content</{tag}> tail</div>")
+
+    assert returned == "<div><p>before</p>content tail</div>"
+
+
+def test_nested_elements_are_removed_but_their_content_stays():
+    returned = _preprocessed(
+        "<div><object>outer <object>inner <b>bold</b><iframe>frame</iframe></object></object></div>"
+    )
+
+    assert returned == "<div>outer inner <b>bold</b>frame</div>"
