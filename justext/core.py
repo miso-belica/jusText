@@ -260,9 +260,13 @@ _ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
         "video",
         "template",
         "applet",
+        "button",
+        "input",
+        "select",
+        "textarea",
     )
 )
-_ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("iframe", "embed", "layer", "object", "param"))
+_ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("form", "iframe", "embed", "layer", "object", "param"))
 
 
 def preprocessor(dom):
@@ -286,7 +290,7 @@ def preprocessor(dom):
         "style": False,
         "inline_style": True,
         "embedded": False,
-        "forms": True,
+        "forms": False,
     }
     dom = copy.deepcopy(dom)
     root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
