@@ -504,13 +504,11 @@ def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_own_
         skip = paragraph_list is not None and paragraph_list == list_xpath
         class_type, index = neighbour_before_bad if skip else neighbour
         yield class_type if i - index <= max_good_distance else "bad"
-        if paragraph.class_type not in classes:
-            continue
-        if paragraph.class_type != "bad" or paragraph_list is None:
-            list_xpath = None
-        elif paragraph_list != list_xpath:
-            list_xpath, neighbour_before_bad = paragraph_list, neighbour
-        neighbour = paragraph.class_type, i
+        if paragraph.class_type in classes:
+            bad_list = paragraph_list if paragraph.class_type == "bad" else None
+            if bad_list != list_xpath:
+                list_xpath, neighbour_before_bad = bad_list, neighbour
+            neighbour = paragraph.class_type, i
 
 
 def _next_neighbours(paragraphs, classes, max_good_distance, **options):
