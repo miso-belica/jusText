@@ -491,23 +491,23 @@ def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_own_
     with a class from classes, up to max_good_distance paragraphs far
     (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
     the consumer is seen by the following paragraphs. With
-    skip_bad_of_own_list, the bad paragraphs right before a paragraph are
-    not its neighbours when they are in the same list as the paragraph.
+    skip_bad_of_own_list, the run of bad paragraphs right before a paragraph
+    is skipped when it is in the same list as the paragraph.
     """
     if max_good_distance is None:
         max_good_distance = float("inf")
     neighbour = "bad", float("-inf")
-    # the neighbour before the bad paragraphs of the list that the last paragraphs were in
-    list_xpath, neighbour_before_bad = None, neighbour
+    # the list of the last paragraphs when they are a run of bad ones
+    bad_run_list, neighbour_before_run = None, neighbour
     for i, paragraph in enumerate(paragraphs):
         paragraph_list = _list_xpath(paragraph) if skip_bad_of_own_list else None
-        skip = paragraph_list is not None and paragraph_list == list_xpath
-        class_type, index = neighbour_before_bad if skip else neighbour
+        skip = paragraph_list is not None and paragraph_list == bad_run_list
+        class_type, index = neighbour_before_run if skip else neighbour
         yield class_type if i - index <= max_good_distance else "bad"
         if paragraph.class_type in classes:
-            bad_list = paragraph_list if paragraph.class_type == "bad" else None
-            if bad_list != list_xpath:
-                list_xpath, neighbour_before_bad = bad_list, neighbour
+            run_list = paragraph_list if paragraph.class_type == "bad" else None
+            if run_list != bad_run_list:
+                bad_run_list, neighbour_before_run = run_list, neighbour
             neighbour = paragraph.class_type, i
 
 
