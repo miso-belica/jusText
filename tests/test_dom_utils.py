@@ -274,3 +274,14 @@ def test_param_with_content_in_removed_root_object_keeps_its_content():
     )
 
     assert html.tostring(preprocessor(dom)).decode("utf8") == '<div xmlns="http://www.w3.org/1999/xhtml">fallback</div>'
+
+
+@pytest.mark.parametrize("tag", ["nav", "menu", "dialog", "footer"])
+def test_preprocessor_keeps_removed_block_element_in_given_dom(tag):
+    html_string = f"<div><{tag}><a>link</a></{tag}><p>text</p></div>"
+    dom = html.fromstring(html_string)
+
+    preprocessed = preprocessor(dom)
+
+    assert html.tostring(preprocessed).decode("utf8") == "<div><div></div><p>text</p></div>"
+    assert html.tostring(dom).decode("utf8") == html_string

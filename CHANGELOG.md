@@ -5,6 +5,7 @@
 - **BUG FIX:** A document without any element (empty, white-space or comment only) no longer raises `ParserError`, `justext()` returns no paragraphs.
 - **FEATURE:** jusText requires plain `lxml` instead of `lxml[html_clean]`, the `lxml_html_clean` package is no longer installed with it. The same elements are removed before paragraph extraction as before [#97](https://github.com/miso-belica/jusText/issues/97).
 - **BUG FIX:** A document whose root element is removed and contains another removed element, e.g. `<canvas><script>…</script></canvas>`, no longer raises `AssertionError`, `justext()` returns no paragraphs.
+- **BUG FIX:** `preprocessor()` no longer empties `<nav>`, `<menu>`, `<dialog>` and `<footer>` in the DOM it is given, it changes only the copy it returns.
 
 ## 5.0.0 (2026-12-05)
 - **BUG FIX:** The command line tool reads its input as bytes and decodes similar to browsers [#84](https://github.com/miso-belica/jusText/pull/84).

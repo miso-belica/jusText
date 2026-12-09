@@ -270,11 +270,12 @@ _ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("form", "iframe", "embed", "laye
 
 def preprocessor(dom):
     "Removes unwanted parts of DOM."
+    dom = copy.deepcopy(dom)  # the given DOM stays as it is
+
     # Block elements removed below leave an empty <div> behind to keep the paragraph break they were.
     for element in dom.xpath("//nav | //menu | //dialog | //footer[not(ancestor::blockquote)]"):
         _replace_with_empty_div(element)
 
-    dom = copy.deepcopy(dom)
     lxml.html.xhtml_to_html(dom)  # no XHTML namespace in tags, so they match the names below
     root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
     lxml.etree.strip_attributes(root, "style")
