@@ -266,6 +266,8 @@ _ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
     )
 )
 _ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("form", "iframe", "embed", "layer", "object", "param"))
+# "link" is here for the stylesheet ones
+_ELEMENTS_TO_CHECK = (*_ELEMENTS_REMOVED_WITH_CONTENT, *_ELEMENTS_REMOVED_BUT_CONTENT_KEPT, "link")
 
 
 def preprocessor(dom):
@@ -283,7 +285,7 @@ def preprocessor(dom):
         element.tag = "img"
 
     # From the last element, so the ancestors of an element are still in place when it is checked.
-    for element in reversed(list(root.iterdescendants())):
+    for element in reversed(list(root.iterdescendants(*_ELEMENTS_TO_CHECK))):
         if (
             element.tag in _ELEMENTS_REMOVED_WITH_CONTENT
             or _is_stylesheet_link(element)
