@@ -13,7 +13,6 @@ from xml.sax.handler import ContentHandler
 import lxml.etree
 import lxml.html
 import lxml.sax
-from lxml.html.clean import Cleaner
 
 from .paragraph import Paragraph
 from .utils import is_blank
@@ -275,23 +274,6 @@ def preprocessor(dom):
     for element in dom.xpath("//nav | //menu | //dialog | //footer[not(ancestor::blockquote)]"):
         _replace_with_empty_div(element)
 
-    options = {
-        "processing_instructions": False,
-        "remove_unknown_tags": False,
-        "safe_attrs_only": False,
-        "page_structure": False,
-        "annoying_tags": False,
-        "frames": False,
-        "meta": False,
-        "links": False,
-        "javascript": False,
-        "scripts": False,
-        "comments": False,
-        "style": False,
-        "inline_style": False,
-        "embedded": False,
-        "forms": False,
-    }
     dom = copy.deepcopy(dom)
     lxml.html.xhtml_to_html(dom)  # no XHTML namespace in tags, so they match the names below
     root = dom.getroot() if hasattr(dom, "getroot") else dom  # ElementTree or element
@@ -317,8 +299,6 @@ def preprocessor(dom):
             element.drop_tree()
         elif element.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
             element.drop_tag()
-
-    Cleaner(**options)(dom)
 
     return dom
 
