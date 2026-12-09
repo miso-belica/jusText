@@ -285,3 +285,16 @@ def test_preprocessor_keeps_removed_block_element_in_given_dom(tag):
 
     assert html.tostring(preprocessed).decode("utf8") == "<div><div></div><p>text</p></div>"
     assert html.tostring(dom).decode("utf8") == html_string
+
+
+@pytest.mark.parametrize(
+    "root",
+    [
+        "<param xmlns='http://www.w3.org/1999/xhtml'>fallback</param>",
+        "<link xmlns='http://www.w3.org/1999/xhtml' rel='stylesheet'>text</link>",
+    ],
+)
+def test_root_element_follows_the_rules_of_nested_elements(root):
+    dom = etree.fromstring(root, html.XHTMLParser())
+
+    assert html.tostring(preprocessor(dom)).decode("utf8") == '<div xmlns="http://www.w3.org/1999/xhtml"></div>'

@@ -299,7 +299,7 @@ def _remove_unwanted_parts(dom):
             element.drop_tag()
 
     # The root has no parent to be dropped from, so it turns to <div>.
-    if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
+    if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT or _is_stylesheet_link(root) or _is_param_outside_of_object(root):
         root.clear()
         root.tag = "div"
     elif root.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
