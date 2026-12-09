@@ -1,3 +1,4 @@
+import pytest
 from lxml import html
 
 from justext.core import html_to_dom, preprocessor
@@ -132,3 +133,30 @@ def test_lxml_do_not_hold_context_from_previous_parsing():
 
     assert dom.tag == "html"
     assert len(dom) == 0
+
+
+def _preprocessed(html_string):
+    return html.tostring(preprocessor(html.fromstring(html_string))).decode("utf8")
+
+
+@pytest.mark.parametrize(
+    "element",
+    [
+        "<script>run()</script>",
+        "<style>p { color: red }</style>",
+        "<!-- comment -->",
+        "<noscript>enable <b>JavaScript</b></noscript>",
+        "<svg><text>label</text></svg>",
+        "<canvas>fallback</canvas>",
+        "<audio>fallback</audio>",
+        "<video>fallback</video>",
+        "<template><p>text</p></template>",
+        "<applet>fallback</applet>",
+        "<button>Send</button>",
+        "<input value='text'>",
+        "<select><option>choice</option></select>",
+        "<textarea>text</textarea>",
+    ],
+)
+def test_element_is_removed_with_its_content_but_tail_stays(element):
+    assert _preprocessed(f"<div><p>before</p>{element} tail</div>") == "<div><p>before</p> tail</div>"
