@@ -247,7 +247,7 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
 
 _ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
     (
-        lxml.etree.Comment,
+        lxml.etree.Comment,  # the "tag" of a comment
         "script",
         "style",
         "head",
@@ -281,16 +281,8 @@ def preprocessor(dom):
     for element in root.iter("image"):  # browsers treat it as <img>
         element.tag = "img"
 
-    # The root has no parent to be dropped from.
-    if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
-        root.clear()
-        root.tag = "div"
-    elif root.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
-        root.attrib.clear()
-        root.tag = "div"
-
     # From the last element, so the ancestors of an element are still in place when it is checked.
-    for element in reversed(list(root.iter())):
+    for element in reversed(list(root.iterdescendants())):
         if (
             element.tag in _ELEMENTS_REMOVED_WITH_CONTENT
             or _is_stylesheet_link(element)
@@ -299,6 +291,14 @@ def preprocessor(dom):
             element.drop_tree()
         elif element.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
             element.drop_tag()
+
+    # The root has no parent to be dropped from, so it turns to <div>.
+    if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
+        root.clear()
+        root.tag = "div"
+    elif root.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
+        root.attrib.clear()
+        root.tag = "div"
 
     return dom
 

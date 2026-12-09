@@ -266,3 +266,11 @@ def test_preprocessor_accepts_element_tree():
     preprocessed = preprocessor(tree)
 
     assert html.tostring(preprocessed.getroot()).decode("utf8") == "<html><body><p>text</p></body></html>"
+
+
+def test_param_with_content_in_removed_root_object_keeps_its_content():
+    dom = etree.fromstring(
+        "<object xmlns='http://www.w3.org/1999/xhtml'><param>fallback</param></object>", html.XHTMLParser()
+    )
+
+    assert html.tostring(preprocessor(dom)).decode("utf8") == '<div xmlns="http://www.w3.org/1999/xhtml">fallback</div>'
