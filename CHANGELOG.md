@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **FEATURE:** Paragraph classification is about 3 times faster, the paragraph text is normalized only once instead of on every access [#94](https://github.com/miso-belica/jusText/pull/94).
+- **BUG FIX:** `<ol>`, `<hr>`, HTML5 block elements and removed elements start a new paragraph [#96](https://github.com/miso-belica/jusText/pull/96).
 - **BUG FIX:** A document without any element (empty, white-space or comment only) no longer raises `ParserError`, `justext()` returns no paragraphs.
 - **FEATURE:** jusText requires plain `lxml` instead of `lxml[html_clean]`, the `lxml_html_clean` package is no longer installed with it. The same elements are removed before paragraph extraction as before [#97](https://github.com/miso-belica/jusText/issues/97).
 - **BUG FIX:** A document whose root element is removed and contains another removed element, e.g. `<canvas><script>…</script></canvas>`, no longer raises `AssertionError`, `justext()` returns no paragraphs.
