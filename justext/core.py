@@ -9,6 +9,7 @@ import copy
 import re
 from collections import Counter
 from contextlib import suppress
+from itertools import repeat
 from xml.sax.handler import ContentHandler
 
 import lxml.etree
@@ -487,35 +488,32 @@ def _list_xpath(paragraph):
 
 
 def _mostly_not_bad_lists(paragraphs):
-    "XPaths of the lists where less than half of the paragraphs is bad."
-    paragraphs_count, bad_count = Counter(), Counter()
-    for paragraph in paragraphs:
-        list_xpath = _list_xpath(paragraph)
-        if list_xpath is not None:
-            paragraphs_count[list_xpath] += 1
-            bad_count[list_xpath] += paragraph.class_type == "bad"
+    """
+    For each paragraph, XPath of the list it is in when less than half of
+    the paragraphs of that list is bad, otherwise None.
+    """
+    lists = [_list_xpath(paragraph) for paragraph in paragraphs]
+    paragraphs_count = Counter(lists)
+    bad_count = Counter(xpath for xpath, paragraph in zip(lists, paragraphs) if paragraph.class_type == "bad")
 
-    return {xpath for xpath, count in paragraphs_count.items() if 2 * bad_count[xpath] < count}
+    return [xpath if xpath and 2 * bad_count[xpath] < paragraphs_count[xpath] else None for xpath in lists]
 
 
-def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_lists=frozenset()):
+def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_lists=None):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
     with a class from classes, up to max_good_distance paragraphs far
     (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
-    the consumer is seen by the following paragraphs. For a paragraph in one
-    of skip_bad_of_lists (XPaths of lists), the run of bad paragraphs right
-    before it is skipped when it is in the same list as the paragraph.
+    the consumer is seen by the following paragraphs. With skip_bad_of_lists
+    (XPath of a list or None for each paragraph), the run of bad paragraphs
+    right before a paragraph is skipped when it is in the same list.
     """
     if max_good_distance is None:
         max_good_distance = float("inf")
     neighbour = "bad", float("-inf")
     # the list of the last paragraphs when they are a run of bad ones
     bad_run_list, neighbour_before_run = None, neighbour
-    for i, paragraph in enumerate(paragraphs):
-        paragraph_list = _list_xpath(paragraph) if skip_bad_of_lists else None
-        if paragraph_list not in skip_bad_of_lists:
-            paragraph_list = None
+    for i, (paragraph, paragraph_list) in enumerate(zip(paragraphs, skip_bad_of_lists or repeat(None))):
         skip = paragraph_list is not None and paragraph_list == bad_run_list
         class_type, index = neighbour_before_run if skip else neighbour
         yield class_type if i - index <= max_good_distance else "bad"
@@ -526,9 +524,10 @@ def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_list
             neighbour = paragraph.class_type, i
 
 
-def _next_neighbours(paragraphs, classes, max_good_distance, **options):
+def _next_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_lists=None):
     """The same as _prev_neighbours, looking at the following paragraphs."""
-    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, **options)))
+    lists = skip_bad_of_lists and skip_bad_of_lists[::-1]
+    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, skip_bad_of_lists=lists)))
 
 
 def revise_paragraph_classification(
