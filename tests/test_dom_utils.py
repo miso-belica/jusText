@@ -1,3 +1,5 @@
+import io
+
 import pytest
 from lxml import etree, html
 
@@ -245,3 +247,11 @@ def test_preprocessor_returns_cleaned_copy_of_dom():
 
     assert html.tostring(preprocessed).decode("utf8") == "<div><p>text</p></div>"
     assert html.tostring(dom).decode("utf8") == "<div><script>run()</script><p>text</p></div>"
+
+
+def test_preprocessor_accepts_element_tree():
+    tree = html.parse(io.StringIO("<html><body><script>run()</script><p>text</p></body></html>"))
+
+    preprocessed = preprocessor(tree)
+
+    assert html.tostring(preprocessed.getroot()).decode("utf8") == "<html><body><p>text</p></body></html>"
