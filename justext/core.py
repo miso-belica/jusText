@@ -271,9 +271,12 @@ _ELEMENTS_TO_CHECK = (*_ELEMENTS_REMOVED_WITH_CONTENT, *_ELEMENTS_REMOVED_BUT_CO
 
 
 def preprocessor(dom):
-    "Removes unwanted parts of DOM."
-    dom = copy.deepcopy(dom)  # the given DOM stays as it is
+    "Removes unwanted parts of DOM. The given DOM stays as it is, the cleaned copy is returned."
+    return _remove_unwanted_parts(copy.deepcopy(dom))
 
+
+def _remove_unwanted_parts(dom):
+    "Removes unwanted parts right in the given DOM and returns it."
     # Block elements removed below leave an empty <div> behind to keep the paragraph break they were.
     for element in dom.xpath("//nav | //menu | //dialog | //footer[not(ancestor::blockquote)]"):
         _replace_with_empty_div(element)
@@ -585,7 +588,7 @@ def justext(
     encoding=None,
     default_encoding=DEFAULT_ENCODING,
     enc_errors=DEFAULT_ENC_ERRORS,
-    preprocessor=preprocessor,
+    preprocessor=_remove_unwanted_parts,  # no copy as in `preprocessor()`, the DOM is parsed here and nobody else has it
     max_good_distance=MAX_GOOD_DISTANCE_DEFAULT,
 ):
     """
