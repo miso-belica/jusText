@@ -175,3 +175,13 @@ def test_nested_elements_are_removed_but_their_content_stays():
     )
 
     assert returned == "<div>outer inner <b>bold</b>frame</div>"
+
+
+def test_param_of_object_is_removed():
+    returned = _preprocessed("<div><object><param name='movie' value='a.swf'>fallback</object></div>")
+
+    assert returned == "<div>fallback</div>"
+
+
+def test_param_outside_of_object_is_removed_with_its_tail_kept():
+    assert _preprocessed("<div>before<param name='movie' value='a.swf'>tail</div>") == "<div>beforetail</div>"
