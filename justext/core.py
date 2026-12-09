@@ -485,28 +485,37 @@ def _list_xpath(paragraph):
     return match and match.group()
 
 
-def _prev_neighbours(paragraphs, classes, max_good_distance, skip_bad_list_items=False):
+def _prev_neighbours(paragraphs, classes, max_good_distance, skip_bad_of_own_list=False):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
     with a class from classes, up to max_good_distance paragraphs far
     (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
-    the consumer is seen by the following paragraphs. Bad paragraphs in
-    lists are not neighbours with skip_bad_list_items.
+    the consumer is seen by the following paragraphs. With
+    skip_bad_of_own_list, the bad paragraphs right before a paragraph are
+    not its neighbours when they are in the same list as the paragraph.
     """
     if max_good_distance is None:
         max_good_distance = float("inf")
-    neighbour, neighbour_index = "bad", float("-inf")
+    neighbour = "bad", float("-inf")
+    # the neighbour before the bad paragraphs of the list that the last paragraphs were in
+    list_xpath, neighbour_before_bad = None, neighbour
     for i, paragraph in enumerate(paragraphs):
-        yield neighbour if i - neighbour_index <= max_good_distance else "bad"
-        if skip_bad_list_items and paragraph.class_type == "bad" and _list_xpath(paragraph):
+        paragraph_list = _list_xpath(paragraph) if skip_bad_of_own_list else None
+        skip = paragraph_list is not None and paragraph_list == list_xpath
+        class_type, index = neighbour_before_bad if skip else neighbour
+        yield class_type if i - index <= max_good_distance else "bad"
+        if paragraph.class_type not in classes:
             continue
-        if paragraph.class_type in classes:
-            neighbour, neighbour_index = paragraph.class_type, i
+        if paragraph.class_type != "bad" or paragraph_list is None:
+            list_xpath = None
+        elif paragraph_list != list_xpath:
+            list_xpath, neighbour_before_bad = paragraph_list, neighbour
+        neighbour = paragraph.class_type, i
 
 
-def _next_neighbours(paragraphs, classes, max_good_distance, skip_bad_list_items=False):
+def _next_neighbours(paragraphs, classes, max_good_distance, skip_bad_of_own_list=False):
     """The same as _prev_neighbours, looking at the following paragraphs."""
-    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, skip_bad_list_items)))
+    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, skip_bad_of_own_list)))
 
 
 def revise_paragraph_classification(

@@ -114,6 +114,16 @@ def test_short_list_items_after_bad_item_of_the_list_are_kept():
     assert _good_texts(html)[1:-1] == ["Spider Mites", "Mealybugs", "Aphids"]
 
 
+def test_short_list_items_before_bad_item_of_another_list_are_removed():
+    html = (
+        ARTICLE_PARAGRAPH + "<ul><li>Spider Mites</li><li>Mealybugs</li></ul>"
+        "<ul><li><a href='/contact'>Contact</a></li><li><a href='/about'>About Us</a></li></ul>" + ARTICLE_PARAGRAPH
+    )
+
+    # only the bad items of the same list are skipped, the menu is still the bad neighbour
+    assert _good_texts(html)[1:-1] == []
+
+
 def _texts(html):
     return [p.text for p in justext.justext(html, set(), 0, 0, 0, 0)]
 
