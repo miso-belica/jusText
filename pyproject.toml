@@ -39,7 +39,7 @@ classifiers = [
     "Topic :: Text Processing :: Markup :: HTML",
 ]
 dependencies = [
-    "lxml[html_clean]>=4.4.2",
+    "lxml>=4.4.2",
 ]
 
 [project.urls]
