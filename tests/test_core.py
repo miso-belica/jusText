@@ -104,10 +104,11 @@ def _good_texts(html):
     return [p.text for p in justext.justext(html, justext.get_stoplist("English")) if not p.is_boilerplate]
 
 
-def test_short_list_items_after_bad_item_of_the_list_are_kept():
+def test_short_list_items_around_bad_item_of_the_list_are_kept():
     html = (
-        ARTICLE_PARAGRAPH + "<ul><li><a href='/looper'>Bougainvillea Looper Caterpillars</a></li>"
-        "<li>Spider Mites</li><li>Mealybugs</li><li>Aphids</li></ul>" + ARTICLE_PARAGRAPH
+        ARTICLE_PARAGRAPH + "<ul><li>Spider Mites</li>"
+        "<li><a href='/looper'>Bougainvillea Looper Caterpillars</a></li>"
+        "<li>Mealybugs</li><li>Aphids</li></ul>" + ARTICLE_PARAGRAPH
     )
 
     # the item with the link is bad, the short items used to take the class from it
