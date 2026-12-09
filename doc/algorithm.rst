@@ -165,6 +165,8 @@ are typically surrounded by other boilerplate blocks and vice versa. The
 
 In the description of the context-sensitive classification, one special case has been intentionally omitted in order to keep it reasonably simple. A sequence of *short* and *near-good* blocks may as well occur at the beginning or at the end of the document. This case is handled as if the edges of the documents were *bad* blocks as the main content is typically located in the middle of the document and the boilerplate near the borders.
 
+Lists (``<ul>``, ``<ol>``) are an exception for the *short* blocks. A list of short items often contains an item that is *bad* on its own, e.g. an item that is a link. Such an item would be the delimiting *bad* block for the *short* items next to it, and they would be removed even from a list between two *good* blocks. Therefore a *short* block in a list skips the *bad* blocks of the same list, and the delimiting block is searched behind them. The *bad* item itself stays *bad* and the blocks outside of the list are not affected.
+
 The delimiting *good* or *bad* block can be searched for at most ``MAX_GOOD_DISTANCE`` blocks away (no limit by default, see the ``--max-good-distance`` option). Reaching this limit is handled as if the edge of the document was reached, i.e. as a *bad* block. As a consequence, a sequence of more than ``MAX_GOOD_DISTANCE`` *short* blocks (e.g. a very long list) loses its beginning and end even if it is surrounded by *good* blocks, and a sequence about twice as long is lost completely.
 
 
