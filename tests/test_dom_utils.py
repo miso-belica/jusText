@@ -236,3 +236,12 @@ def test_removed_root_element_with_kept_content_becomes_div():
     assert dom.tag == "form"
 
     assert html.tostring(preprocessor(dom)).decode("utf8") == "<div><p>text</p></div>"
+
+
+def test_preprocessor_returns_cleaned_copy_of_dom():
+    dom = html.fromstring("<div><script>run()</script><p>text</p></div>")
+
+    preprocessed = preprocessor(dom)
+
+    assert html.tostring(preprocessed).decode("utf8") == "<div><p>text</p></div>"
+    assert html.tostring(dom).decode("utf8") == "<div><script>run()</script><p>text</p></div>"
