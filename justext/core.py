@@ -485,7 +485,7 @@ def _list_xpath(paragraph):
     return match and match.group()
 
 
-def _prev_neighbours(paragraphs, classes, max_good_distance, skip_bad_of_own_list=False):
+def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_own_list=False):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
     with a class from classes, up to max_good_distance paragraphs far
@@ -513,9 +513,9 @@ def _prev_neighbours(paragraphs, classes, max_good_distance, skip_bad_of_own_lis
         neighbour = paragraph.class_type, i
 
 
-def _next_neighbours(paragraphs, classes, max_good_distance, skip_bad_of_own_list=False):
+def _next_neighbours(paragraphs, classes, max_good_distance, **options):
     """The same as _prev_neighbours, looking at the following paragraphs."""
-    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, skip_bad_of_own_list)))
+    return reversed(list(_prev_neighbours(paragraphs[::-1], classes, max_good_distance, **options)))
 
 
 def revise_paragraph_classification(
@@ -544,10 +544,14 @@ def revise_paragraph_classification(
             j += 1
 
     # classify short
-    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, True))
-    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, True))
-    prev_or_neargood = list(_prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, True))
-    next_or_neargood = list(_next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, True))
+    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_own_list=True))
+    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_own_list=True))
+    prev_or_neargood = list(
+        _prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_own_list=True)
+    )
+    next_or_neargood = list(
+        _next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_own_list=True)
+    )
     new_classes = {}
     for i, paragraph in enumerate(paragraphs):
         if paragraph.class_type != "short":
