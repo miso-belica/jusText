@@ -7,6 +7,7 @@ This software is licensed as described in the file LICENSE.rst.
 import codecs
 import copy
 import re
+from collections import Counter
 from contextlib import suppress
 from xml.sax.handler import ContentHandler
 
@@ -485,14 +486,26 @@ def _list_xpath(paragraph):
     return match and match.group()
 
 
-def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_own_list=False):
+def _mostly_not_bad_lists(paragraphs):
+    "XPaths of the lists where less than half of the paragraphs is bad."
+    paragraphs_count, bad_count = Counter(), Counter()
+    for paragraph in paragraphs:
+        list_xpath = _list_xpath(paragraph)
+        if list_xpath is not None:
+            paragraphs_count[list_xpath] += 1
+            bad_count[list_xpath] += paragraph.class_type == "bad"
+
+    return {xpath for xpath, count in paragraphs_count.items() if 2 * bad_count[xpath] < count}
+
+
+def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_lists=frozenset()):
     """
     Yield, for each paragraph, the class of the closest previous paragraph
     with a class from classes, up to max_good_distance paragraphs far
     (None for no limit), otherwise 'bad'. It is lazy, so a class changed by
-    the consumer is seen by the following paragraphs. With
-    skip_bad_of_own_list, the run of bad paragraphs right before a paragraph
-    is skipped when it is in the same list as the paragraph.
+    the consumer is seen by the following paragraphs. For a paragraph in one
+    of skip_bad_of_lists (XPaths of lists), the run of bad paragraphs right
+    before it is skipped when it is in the same list as the paragraph.
     """
     if max_good_distance is None:
         max_good_distance = float("inf")
@@ -500,7 +513,9 @@ def _prev_neighbours(paragraphs, classes, max_good_distance, *, skip_bad_of_own_
     # the list of the last paragraphs when they are a run of bad ones
     bad_run_list, neighbour_before_run = None, neighbour
     for i, paragraph in enumerate(paragraphs):
-        paragraph_list = _list_xpath(paragraph) if skip_bad_of_own_list else None
+        paragraph_list = _list_xpath(paragraph) if skip_bad_of_lists else None
+        if paragraph_list not in skip_bad_of_lists:
+            paragraph_list = None
         skip = paragraph_list is not None and paragraph_list == bad_run_list
         class_type, index = neighbour_before_run if skip else neighbour
         yield class_type if i - index <= max_good_distance else "bad"
@@ -542,13 +557,15 @@ def revise_paragraph_classification(
             j += 1
 
     # classify short
-    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_own_list=True))
-    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_own_list=True))
+    # one bad item of a list is not the neighbour of its short items, unless the list is mostly bad like a menu
+    lists = _mostly_not_bad_lists(paragraphs)
+    prev_neighbours = list(_prev_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_lists=lists))
+    next_neighbours = list(_next_neighbours(paragraphs, GOOD_OR_BAD, max_good_distance, skip_bad_of_lists=lists))
     prev_or_neargood = list(
-        _prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_own_list=True)
+        _prev_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_lists=lists)
     )
     next_or_neargood = list(
-        _next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_own_list=True)
+        _next_neighbours(paragraphs, GOOD_BAD_OR_NEARGOOD, max_good_distance, skip_bad_of_lists=lists)
     )
     new_classes = {}
     for i, paragraph in enumerate(paragraphs):

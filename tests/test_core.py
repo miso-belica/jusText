@@ -125,6 +125,23 @@ def test_short_list_items_before_bad_item_of_another_list_are_removed():
     assert _good_texts(html)[1:-1] == []
 
 
+@pytest.mark.parametrize(
+    "boilerplate",
+    [
+        "<ul><li>1</li><li><a href='/2'>2</a></li><li><a href='/3'>3</a></li><li><a href='/2'>Next</a></li></ul>",
+        "<ul><li><a href='/'>Home</a></li><li><a href='/news'>News</a></li><li>Budget approved</li></ul>",
+        "<ul><li>Share this:</li><li><a href='/f'>Facebook</a></li><li><a href='/t'>Twitter</a></li></ul>",
+        # exactly half of the items is bad
+        "<ul><li><a href='/contact'>Contact</a></li><li>Follow us</li></ul>",
+    ],
+)
+def test_short_item_of_mostly_bad_list_is_removed(boilerplate):
+    html = ARTICLE_PARAGRAPH + boilerplate + ARTICLE_PARAGRAPH
+
+    # pagination, breadcrumbs, ... are mostly links, their short item is not an article text
+    assert _good_texts(html)[1:-1] == []
+
+
 def _texts(html):
     return [p.text for p in justext.justext(html, set(), 0, 0, 0, 0)]
 
