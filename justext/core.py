@@ -247,8 +247,22 @@ def decode_html(html, default_encoding=DEFAULT_ENCODING, encoding=None, errors=D
 
 
 _ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
-    (lxml.etree.Comment, "script", "style", "head", "base", "noscript", "svg", "canvas", "audio", "video", "template")
+    (
+        lxml.etree.Comment,
+        "script",
+        "style",
+        "head",
+        "base",
+        "noscript",
+        "svg",
+        "canvas",
+        "audio",
+        "video",
+        "template",
+        "applet",
+    )
 )
+_ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("iframe", "embed", "layer", "object", "param"))
 
 
 def preprocessor(dom):
@@ -271,7 +285,7 @@ def preprocessor(dom):
         "comments": False,
         "style": False,
         "inline_style": True,
-        "embedded": True,
+        "embedded": False,
         "forms": True,
     }
     dom = copy.deepcopy(dom)
@@ -281,10 +295,20 @@ def preprocessor(dom):
     if root.tag in _ELEMENTS_REMOVED_WITH_CONTENT:
         root.clear()
         root.tag = "div"
+    elif root.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
+        root.attrib.clear()
+        root.tag = "div"
 
+    # From the last element, so the ancestors of an element are still in place when it is checked.
     for element in reversed(list(root.iter())):
-        if element.tag in _ELEMENTS_REMOVED_WITH_CONTENT or _is_stylesheet_link(element):
+        if (
+            element.tag in _ELEMENTS_REMOVED_WITH_CONTENT
+            or _is_stylesheet_link(element)
+            or _is_param_outside_of_object(element)
+        ):
             element.drop_tree()
+        elif element.tag in _ELEMENTS_REMOVED_BUT_CONTENT_KEPT:
+            element.drop_tag()
 
     Cleaner(**options)(dom)
 
@@ -293,6 +317,10 @@ def preprocessor(dom):
 
 def _is_stylesheet_link(element):
     return element.tag == "link" and "stylesheet" in element.get("rel", "").lower()
+
+
+def _is_param_outside_of_object(element):
+    return element.tag == "param" and next(element.iterancestors("applet", "object"), None) is None
 
 
 def _replace_with_empty_div(element):
