@@ -164,7 +164,7 @@ def test_element_is_removed_with_its_content_but_tail_stays(element):
     assert _preprocessed(f"<div><p>before</p>{element} tail</div>") == "<div><p>before</p> tail</div>"
 
 
-@pytest.mark.parametrize("tag", ["form", "iframe", "embed", "layer", "object"])
+@pytest.mark.parametrize("tag", ["iframe", "embed", "layer", "object"])
 def test_element_is_removed_but_its_content_and_tail_stay(tag):
     returned = _preprocessed(f"<div><p>before</p><{tag}>content</{tag}> tail</div>")
 
@@ -228,7 +228,7 @@ def test_xhtml_namespace_is_removed_from_tags():
 
 def test_elements_with_xhtml_namespace_are_removed():
     dom = etree.fromstring(
-        "<html xmlns='http://www.w3.org/1999/xhtml'><body><script>run()</script><form><p>text</p></form></body></html>",
+        "<html xmlns='http://www.w3.org/1999/xhtml'><body><script>run()</script><object><p>text</p></object></body></html>",
         html.XHTMLParser(),
     )
 
@@ -245,8 +245,8 @@ def test_removed_root_element_is_emptied():
 
 
 def test_removed_root_element_with_kept_content_becomes_div():
-    dom = html.fromstring("<form action='/send'><p>text</p></form>")
-    assert dom.tag == "form"
+    dom = html.fromstring("<object data='movie.swf'><p>text</p></object>")
+    assert dom.tag == "object"
 
     assert html.tostring(preprocessor(dom)).decode("utf8") == "<div><p>text</p></div>"
 

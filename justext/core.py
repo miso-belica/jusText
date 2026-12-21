@@ -265,7 +265,7 @@ _ELEMENTS_REMOVED_WITH_CONTENT = frozenset(
         "textarea",
     )
 )
-_ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("form", "iframe", "embed", "layer", "object", "param"))
+_ELEMENTS_REMOVED_BUT_CONTENT_KEPT = frozenset(("iframe", "embed", "layer", "object", "param"))
 # "link" is here for the stylesheet ones
 _ELEMENTS_TO_CHECK = (*_ELEMENTS_REMOVED_WITH_CONTENT, *_ELEMENTS_REMOVED_BUT_CONTENT_KEPT, "link")
 
