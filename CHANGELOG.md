@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **BUG FIX:** `<form>` starts a new paragraph and can appear in its `dom_path` and `xpath` [#100](https://github.com/miso-belica/jusText/pull/100).
 
 ## 5.1.0 (2026-12-09)
 - **FEATURE:** Paragraph classification is about 3 times faster, the paragraph text is normalized only once instead of on every access [#94](https://github.com/miso-belica/jusText/pull/94).

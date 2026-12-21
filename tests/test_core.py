@@ -120,6 +120,7 @@ def _texts(html):
         "hgroup",
         "search",
         "dir",
+        "form",
     ],
 )
 def test_block_element_separates_text_around_it(tag):
