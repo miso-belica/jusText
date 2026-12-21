@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 5.1.1 (2026-12-21)
 - **BUG FIX:** `<form>` starts a new paragraph and can appear in its `dom_path` and `xpath` [#100](https://github.com/miso-belica/jusText/pull/100).
 
 ## 5.1.0 (2026-12-09)
