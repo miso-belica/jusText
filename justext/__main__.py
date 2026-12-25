@@ -192,7 +192,7 @@ def main():
                 else:
                     if os.path.isfile(a):
                         try:
-                            with open(a, encoding="utf8") as fp_stoplist:
+                            with open(a, encoding="utf-8-sig") as fp_stoplist:
                                 stoplist = fp_stoplist.readlines()
                         except OSError as e:
                             raise JustextInvalidOptions(f"Can't open {a} for reading: {e}")

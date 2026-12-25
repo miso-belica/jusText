@@ -97,3 +97,19 @@ def test_stdin_without_element_prints_nothing():
     result = run_cli(stdin=b"")
 
     assert result.stdout == b""
+
+
+def test_stoplist_file_with_byte_order_mark(tmp_path):
+    words = tmp_path / "words.txt"
+    words.write_text("the\nand\non\nto\nwith\nin\n", encoding="utf-8-sig")
+    page = tmp_path / "page.html"
+    sentence = "the cat sat on the mat and the dog ran to the park with the ball in the sun "
+    page.write_text(f"<html><body><p>{sentence * 4}</p></body></html>", encoding="utf8")
+
+    result = subprocess.run(
+        [sys.executable, "-m", "justext", "-s", str(words), "--format=detailed", str(page)],
+        capture_output=True,
+        check=True,
+    )
+
+    assert b'class="good"' in result.stdout
