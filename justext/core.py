@@ -366,9 +366,12 @@ class ParagraphMaker(ContentHandler):
                 self.paragraph.tags_count -= 1
             self._start_new_pragraph()
         else:
-            self.br = bool(name == "br")
-            if self.br:
+            if name == "br":
+                self.br = True
                 self.paragraph.append_text(" ")
+            elif name == "img":
+                # an image is a visible line, other replaced elements are removed by the preprocessor
+                self.br = False
             elif name == "a":
                 self.link = True
             self.paragraph.tags_count += 1

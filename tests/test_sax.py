@@ -78,6 +78,21 @@ class TestSax:
         self.assert_paragraphs_equal(paragraphs[0], text="normal text", words_count=2, tags_count=0)
         self.assert_paragraphs_equal(paragraphs[1], text="another text", words_count=2, tags_count=0)
 
+    def test_multiple_line_break_across_inline_element(self):
+        html_string = "<html><body><span>normal text<br></span><span><br>another text</span></body></html>"
+        dom = html.fromstring(html_string)
+
+        paragraphs = ParagraphMaker.make_paragraphs(dom)
+
+        assert [p.text for p in paragraphs] == ["normal text", "another text"]
+
+    def test_image_between_line_breaks_does_not_separate_paragraphs(self):
+        dom = html.fromstring("<html><body>normal text<br><img><br>another text</body></html>")
+
+        paragraphs = ParagraphMaker.make_paragraphs(dom)
+
+        assert [p.text for p in paragraphs] == ["normal text another text"]
+
     def test_inline_text_in_body(self):
         """Inline text should be treated as separate paragraph."""
         html_string = (
