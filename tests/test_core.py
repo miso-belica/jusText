@@ -1,3 +1,5 @@
+import unicodedata
+
 import pytest
 
 import justext
@@ -166,3 +168,15 @@ def test_document_of_removed_element_with_removed_descendant_has_no_paragraphs()
     paragraphs = justext.justext("<canvas>fallback<script>run()</script></canvas>", justext.get_stoplist("English"))
 
     assert paragraphs == []
+
+
+def test_decomposed_text_is_good_and_stays_as_it_is():
+    text = unicodedata.normalize(
+        "NFD",
+        "Hội đồng thành phố đã họp vào tối thứ ba để thảo luận về kế hoạch xây dựng một công viên mới ở trung tâm. "
+        "Dự án này sẽ được thực hiện trong hai năm và có thể tạo ra nhiều việc làm cho người dân địa phương.",
+    )
+
+    paragraphs = justext.justext(f"<p>{text}</p>", justext.get_stoplist("Vietnamese"))
+
+    assert [(p.text, p.class_type) for p in paragraphs] == [(text, "good")]

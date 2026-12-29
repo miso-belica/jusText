@@ -173,6 +173,9 @@ class TestStoplistsUtils:
 
         assert len(stopwords) > 0
 
+    def test_get_stoplist_returns_composed_words(self):
+        assert "\u045d" in get_stoplist("Bulgarian")  # stored as U+0438 U+0300 in the file
+
     def test_get_missing_stoplist(self):
         with pytest.raises(ValueError):
             get_stoplist("Klingon")

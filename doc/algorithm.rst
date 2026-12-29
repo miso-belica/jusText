@@ -122,7 +122,7 @@ The classification is done by the following algorithm:
     return 'bad'
 
 
-The length is the number of characters in the block. The link density is defined as the proportion of characters inside ``<a>`` tags. The stop words density is the proportion of stop list words (the text is tokenized into "words" by splitting at spaces).
+The length is the number of characters in the block. The link density is defined as the proportion of characters inside ``<a>`` tags. The stop words density is the proportion of stop list words (the text is tokenized into "words" by splitting at spaces). Words are compared with the stop list case-insensitively and in the Unicode normalization form NFC, so precomposed and decomposed letters are equal.
 
 The algorithm takes two integers ``LENGHT_LOW`` and ``LENGTH_HIGH`` and three floating point numbers ``MAX_LINK_DENSITY``, ``STOPWORDS_LOW`` and ``STOPWORDS_HIGH`` as parameters. The former two set the thresholds for dividing the blocks by length into short, medium-size and long. The latter two divide the blocks by the stop words density into low, medium and high. The default settings are:
 

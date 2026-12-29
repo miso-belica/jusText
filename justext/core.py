@@ -15,7 +15,7 @@ import lxml.html
 import lxml.sax
 
 from .paragraph import Paragraph
-from .utils import is_blank
+from .utils import is_blank, normalize_words
 
 MAX_LINK_DENSITY_DEFAULT = 0.2
 LENGTH_LOW_DEFAULT = 70
@@ -444,7 +444,7 @@ def classify_paragraphs(
 ):
     "Context-free paragraph classification."
 
-    stoplist = frozenset(w.strip().lower() for w in stoplist)
+    stoplist = frozenset(normalize_words(w.strip()) for w in stoplist)
     for paragraph in paragraphs:
         length = len(paragraph)
         stopword_density = paragraph.stopwords_density(stoplist)
