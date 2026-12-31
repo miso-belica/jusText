@@ -5,10 +5,8 @@ body:
   - type: textarea
     id: motivation
     attributes:
-      label: Motivation
-      description: |
-        What are you using jusText for, and why do you need this?
-        If there is no real-world use case behind it, say so. Do not make one up.
+      label: What do you need it for?
+      description: What are you trying to do with jusText, and where does it stop you? What do you do instead now?
     validations:
       required: true
   - type: textarea

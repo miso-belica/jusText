@@ -5,10 +5,11 @@ body:
   - type: textarea
     id: motivation
     attributes:
-      label: Motivation
+      label: How did you find it?
       description: |
-        What are you using jusText for, and how did you hit this?
-        If there is no real-world use case behind it, say so. Do not make one up.
+        What were you doing with jusText when this happened? For example: "I extract news articles
+        in Slovak for a search index and the cookie bar stayed in the text", or "I was reading the
+        code of the classifier". Any answer is fine, it just has to be true.
     validations:
       required: true
   - type: textarea

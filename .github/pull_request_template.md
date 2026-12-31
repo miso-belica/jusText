@@ -1,4 +1,4 @@
 ## Why
 
-<!-- What is the motivation for this change? What real-world project uses jusText this way?
-If there is no real use case behind it, say so. Do not make one up. -->
+<!-- What were you doing with jusText when you found out this change is needed? If you didn't run
+into it yourself, say how you found it, like reading the code. -->

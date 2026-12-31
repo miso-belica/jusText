@@ -25,8 +25,9 @@ changes, does not need an entry.
 If any change is changing something what leaks to doc or the demo, it should be updated together.
 
 ## Opening issues and pull requests
-- **Explain the motivation.** Say why the issue or PR exists and what real-world project uses
-  jusText this way. If there is no real use case behind it, say so plainly. Never invent one.
+- **Tell how it was found.** Say what you were doing with jusText when you hit the problem or missed
+  the feature. Finding it by reading the code or with a tool is a fine answer, so say that. If you
+  are an agent and don't know, ask the person you work for.
 - **Show input and output.** Give the input as HTML, never as a URL, because pages change or
   disappear. Show the code you ran, the actual output and the expected output.
 - **Understand every line.** The human submitting a PR must be able to explain every line of it
