@@ -1,6 +1,6 @@
 import re
 
-from .utils import normalize_whitespace
+from .utils import normalize_whitespace, normalize_words
 
 HEADINGS_PATTERN = re.compile(r"\bh\d\b")
 
@@ -49,7 +49,7 @@ class Paragraph:
         return text
 
     def stopwords_count(self, stopwords):
-        return sum(word.lower() in stopwords for word in self.text.split())
+        return sum(word in stopwords for word in normalize_words(self.text).split())
 
     def stopwords_density(self, stopwords):
         if self.words_count == 0:

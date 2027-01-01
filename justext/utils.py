@@ -2,6 +2,7 @@ import os
 import pkgutil
 import re
 import sys
+import unicodedata
 
 # BOM (U+FEFF) and its byte-swapped counterpart (U+FFFE) are not matched by
 # `\s` but they carry no visible content, so treat them as white-space.
@@ -22,6 +23,14 @@ def _replace_whitespace(match):
     """Normalize all spacing characters that aren't a newline to a space."""
     text = match.group()
     return "\n" if "\n" in text or "\r" in text else " "
+
+
+def normalize_words(text):
+    """
+    Returns the text in the form used to compare its words with stop words. The
+    same letter can be one precomposed character or a base with combining marks.
+    """
+    return unicodedata.normalize("NFC", text).lower()
 
 
 def is_blank(string):
@@ -58,4 +67,4 @@ def get_stoplist(language):
             "and feel free to contribute by your own stoplist."
         )
 
-    return frozenset(w.decode("utf8").lower() for w in stopwords.splitlines())
+    return frozenset(normalize_words(w.decode("utf8")) for w in stopwords.splitlines())

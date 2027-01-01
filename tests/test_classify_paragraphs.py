@@ -1,3 +1,5 @@
+from unicodedata import normalize
+
 import pytest
 
 from justext.core import PathInfo, classify_paragraphs
@@ -107,3 +109,19 @@ class TestClassifyParagraphs:
         classify_paragraphs([paragraph], ["the\n", " and \r\n"])
 
         assert paragraph.cf_class == "good"
+
+    @pytest.mark.parametrize("stoplist_form", ["NFC", "NFD"])
+    @pytest.mark.parametrize("text_form", ["NFC", "NFD"])
+    def test_stoplist_matches_canonically_equivalent_words(self, text_form, stoplist_form):
+        paragraph = self._paragraph(text=normalize(text_form, "Để được một người " * 15))
+
+        classify_paragraphs([paragraph], [normalize(stoplist_form, "để"), normalize(stoplist_form, "được")])
+
+        assert paragraph.cf_class == "good"
+
+    def test_stoplist_does_not_match_words_with_other_diacritics(self):
+        paragraph = self._paragraph(text=normalize("NFD", "là lá lã " * 30))
+
+        classify_paragraphs([paragraph], ["la", "lạ"])
+
+        assert paragraph.cf_class == "bad"

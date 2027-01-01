@@ -9,6 +9,7 @@ import urllib.request
 
 import justext
 import justext.core
+from justext.utils import normalize_words
 
 # the page declares UTF-8, the locale of the web server may differ
 sys.stdout.reconfigure(encoding="utf-8")
@@ -125,7 +126,7 @@ try:
             word_sequence = []
             for word in paragraph.text.split():
                 encoded_word = html.escape(word)
-                if word.lower() in stoplist:
+                if normalize_words(word) in stoplist:
                     word_sequence.append(f'<span class="stopword">{encoded_word}</span>')
                 else:
                     word_sequence.append(encoded_word)
